@@ -1,8 +1,6 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   Code2,
-  FileCode,
   Plus,
   Play,
   Trash2,
@@ -11,20 +9,12 @@ import {
   Download,
   Upload,
   RotateCcw,
-  Sparkles,
-  Shield,
-  Layers,
-  Terminal,
-  ExternalLink,
   Search,
-  CheckCircle2,
-  AlertCircle,
-  Eye,
-  Sliders,
-  Zap,
-  Globe
+  Terminal,
+  X
 } from 'lucide-react';
 import { UserScript, Tab } from '../../types';
+import { executeJsInWorker } from '../../utils/sandboxEngines';
 
 interface UserScriptsViewProps {
   userScripts: UserScript[];
@@ -35,6 +25,21 @@ interface UserScriptsViewProps {
   onResetDefaults: () => void;
   activeTab: Tab | null;
   onExecuteScriptInTab?: (script: UserScript) => void;
+}
+
+function matchUrlPattern(pattern: string, url: string): boolean {
+  const p = pattern.trim();
+  if (!p) return false;
+  if (p === '*://*/*' || p === '*') return true;
+  try {
+    if (p.startsWith('/') && p.endsWith('/') && p.length > 2) {
+      return new RegExp(p.slice(1, -1), 'i').test(url);
+    }
+    const escaped = p.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+    return new RegExp(`^${escaped}$`, 'i').test(url);
+  } catch {
+    return url.toLowerCase().includes(p.replace(/\*/g, '').toLowerCase());
+  }
 }
 
 export const UserScriptsView: React.FC<UserScriptsViewProps> = ({
@@ -51,33 +56,54 @@ export const UserScriptsView: React.FC<UserScriptsViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'styling' | 'privacy' | 'utility' | 'automation'>('all');
   const [copied, setCopied] = useState(false);
+
   const [isEditing, setIsEditing] = useState(false);
   const [editedCode, setEditedCode] = useState('');
-  const [isCreatingNew, setIsCreatingNew] = useState(false);
-  const [testRunNotice, setTestRunNotice] = useState<string | null>(null);
+  const [editedPattern, setEditedPattern] = useState('');
 
-  // New script form state
+  // Sandbox runner output
+  const [isRunningSandbox, setIsRunningSandbox] = useState(false);
+  const [sandboxLogs, setSandboxLogs] = useState<Array<{ level: string; text: string }>>([]);
+  const [sandboxMeta, setSandboxMeta] = useState<string | null>(null);
+  const [testUrl, setTestUrl] = useState(activeTab?.url || 'https://example.com');
+
+  // New script modal
+  const [isCreatingNew, setIsCreatingNew] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newDescription, setNewDescription] = useState('');
   const [newPattern, setNewPattern] = useState('*://*/*');
   const [newType, setNewType] = useState<'javascript' | 'css'>('javascript');
   const [newCategory, setNewCategory] = useState<'styling' | 'privacy' | 'utility' | 'automation'>('utility');
-  const [newCode, setNewCode] = useState('// Enter custom script code\nconsole.log("[Aksh Script] Loaded on", window.location.href);');
+  const [newCode, setNewCode] = useState('console.log("Loaded on", document.URL);\nreturn document.headings.length;');
 
-  const selectedScript = userScripts.find((s) => s.id === selectedScriptId) || userScripts[0];
+  const importInputRef = useRef<HTMLInputElement>(null);
 
-  const filteredScripts = userScripts.filter((s) => {
-    const matchesSearch =
-      s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.matchPattern.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = categoryFilter === 'all' || s.category === categoryFilter;
-    return matchesSearch && matchesCategory;
-  });
+  const selectedScript = userScripts.find((s) => s.id === selectedScriptId) || userScripts[0] || null;
+
+  const filteredScripts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return userScripts.filter((s) => {
+      const matchesSearch =
+        !q ||
+        s.name.toLowerCase().includes(q) ||
+        s.description.toLowerCase().includes(q) ||
+        s.matchPattern.toLowerCase().includes(q);
+      const matchesCategory = categoryFilter === 'all' || s.category === categoryFilter;
+      return matchesSearch && matchesCategory;
+    });
+  }, [userScripts, searchQuery, categoryFilter]);
+
+  const activeCode = isEditing ? editedCode : selectedScript?.code || '';
+  const lineCount = activeCode.split('\n').length;
+
+  const matchesTestUrl = selectedScript
+    ? matchUrlPattern(isEditing ? editedPattern : selectedScript.matchPattern, testUrl)
+    : false;
 
   const handleStartEdit = () => {
     if (!selectedScript) return;
     setEditedCode(selectedScript.code);
+    setEditedPattern(selectedScript.matchPattern);
     setIsEditing(true);
   };
 
@@ -86,132 +112,229 @@ export const UserScriptsView: React.FC<UserScriptsViewProps> = ({
     onUpdateScript({
       ...selectedScript,
       code: editedCode,
+      matchPattern: editedPattern.trim() || selectedScript.matchPattern,
     });
     setIsEditing(false);
   };
 
   const handleCopyCode = () => {
     if (!selectedScript) return;
-    navigator.clipboard.writeText(selectedScript.code);
+    navigator.clipboard.writeText(activeCode);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopied(false), 1800);
   };
 
-  const handleTestRun = () => {
+  const handleRunSelected = async () => {
     if (!selectedScript) return;
-    if (onExecuteScriptInTab) {
-      onExecuteScriptInTab(selectedScript);
+    const scriptToRun: UserScript = isEditing
+      ? { ...selectedScript, code: editedCode, matchPattern: editedPattern }
+      : selectedScript;
+
+    if (scriptToRun.scriptType === 'css') {
+      if (onExecuteScriptInTab) onExecuteScriptInTab(scriptToRun);
+      setSandboxLogs([{ level: 'info', text: `Injected stylesheet <style id="injected-${scriptToRun.id}"> into document head.` }]);
+      setSandboxMeta('CSS applied');
+      onUpdateScript({
+        ...scriptToRun,
+        runCount: (scriptToRun.runCount || 0) + 1,
+        lastRun: new Date().toLocaleTimeString(),
+      });
+      return;
     }
-    setTestRunNotice(`Successfully executed "${selectedScript.name}" in [${activeTab?.title || 'Active Tab'}]`);
-    setTimeout(() => setTestRunNotice(null), 3500);
+
+    setIsRunningSandbox(true);
+    setSandboxLogs([]);
+    setSandboxMeta(null);
+
+    try {
+      const docContext = {
+        URL: activeTab?.url || testUrl,
+        title: activeTab?.title || 'Document',
+        headings: activeTab?.headings || [],
+        textSample: (activeTab?.extractedText || '').slice(0, 4000),
+      };
+      const wrapped = `
+        const document = {
+          URL: ${JSON.stringify(docContext.URL)},
+          title: ${JSON.stringify(docContext.title)},
+          headings: ${JSON.stringify(docContext.headings)},
+          body: { innerText: ${JSON.stringify(docContext.textSample)} },
+          querySelectorAll: (sel) => sel.includes('h') ? ${JSON.stringify(docContext.headings)} : []
+        };
+        const window = { location: { href: document.URL } };
+        ${scriptToRun.code}
+      `;
+      const res = await executeJsInWorker(wrapped, 3000);
+      const logs: Array<{ level: string; text: string }> = [...res.logs];
+      if (res.error) logs.push({ level: 'error', text: res.error });
+      if (logs.length === 0) logs.push({ level: 'info', text: 'Script completed with no console output.' });
+      setSandboxLogs(logs);
+      setSandboxMeta(`Executed in ${res.durationMs} ms (Web Worker sandbox)`);
+      onUpdateScript({
+        ...scriptToRun,
+        runCount: (scriptToRun.runCount || 0) + 1,
+        lastRun: new Date().toLocaleTimeString(),
+      });
+    } finally {
+      setIsRunningSandbox(false);
+    }
+  };
+
+  const handleRemoveInjectedCss = () => {
+    if (!selectedScript) return;
+    const el = document.getElementById(`injected-${selectedScript.id}`);
+    if (el) {
+      el.remove();
+      setSandboxLogs([{ level: 'info', text: `Removed stylesheet <style id="injected-${selectedScript.id}">.` }]);
+      setSandboxMeta('CSS reverted');
+    } else {
+      setSandboxLogs([{ level: 'info', text: 'No active injected stylesheet found for this script.' }]);
+    }
+  };
+
+  const handleExportUserJs = () => {
+    if (!selectedScript) return;
+    const content =
+      selectedScript.scriptType === 'javascript'
+        ? `// ==UserScript==\n// @name         ${selectedScript.name}\n// @version      ${selectedScript.version}\n// @description  ${selectedScript.description}\n// @author       ${selectedScript.author}\n// @match        ${selectedScript.matchPattern}\n// ==/UserScript==\n\n${selectedScript.code}`
+        : `/* ==UserStyle==\n@name        ${selectedScript.name}\n@version     ${selectedScript.version}\n@match       ${selectedScript.matchPattern}\n==/UserStyle== */\n\n${selectedScript.code}`;
+    const ext = selectedScript.scriptType === 'javascript' ? 'user.js' : 'user.css';
+    const slug = selectedScript.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slug || 'script'}.${ext}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        const list = Array.isArray(parsed) ? parsed : [parsed];
+        list.forEach((item) => {
+          if (item && typeof item.name === 'string' && typeof item.code === 'string') {
+            onCreateScript({
+              name: item.name,
+              description: item.description || 'Imported script',
+              matchPattern: item.matchPattern || '*://*/*',
+              scriptType: item.scriptType === 'css' ? 'css' : 'javascript',
+              category: item.category || 'utility',
+              author: item.author || 'Imported',
+              version: item.version || '1.0.0',
+              enabled: true,
+              runCount: 0,
+              code: item.code,
+            });
+          }
+        });
+      } catch {
+        // ignore invalid json
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
   };
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
-
     onCreateScript({
       name: newTitle.trim(),
-      description: newDescription.trim() || 'Custom user injected script.',
+      description: newDescription.trim() || 'Custom user script.',
       matchPattern: newPattern.trim() || '*://*/*',
       scriptType: newType,
       category: newCategory,
-      author: 'User Local',
+      author: 'Local',
       version: '1.0.0',
       enabled: true,
       runCount: 0,
       code: newCode,
     });
-
     setIsCreatingNew(false);
     setNewTitle('');
     setNewDescription('');
-    setNewCode('// Custom script\n');
-  };
-
-  const handleExportJSON = () => {
-    const blob = new Blob([JSON.stringify(userScripts, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `aksh-userscripts-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
   return (
     <div className="h-full flex flex-col bg-slate-950 text-slate-100 overflow-hidden font-sans">
-      {/* Top Header */}
-      <div className="border-b border-slate-800 bg-slate-900/80 px-6 py-4 flex flex-wrap items-center justify-between gap-4 backdrop-blur-md shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-400 shadow-sm">
-            <Code2 className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold tracking-tight text-white">Userscript & Style Engine</h1>
-              <span className="text-[11px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                Studio
-              </span>
-            </div>
-            <p className="text-xs text-slate-400">
-              Inject custom JavaScript and CSS live into any website with granular URL match patterns.
-            </p>
-          </div>
+      {/* Header */}
+      <header className="px-6 py-3 border-b border-slate-800 bg-slate-900/70 flex flex-wrap items-center justify-between gap-4 shrink-0">
+        <div>
+          <h1 className="text-sm font-semibold text-white">Userscripts & Stylesheets</h1>
+          <p className="text-[11px] text-slate-400">
+            {userScripts.length} scripts · {userScripts.filter((s) => s.enabled).length} enabled
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={() => setIsCreatingNew(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-md transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            New Script
+            <span>New Script</span>
+          </button>
+          <input ref={importInputRef} type="file" accept=".json" onChange={handleImportJson} className="hidden" />
+          <button
+            onClick={() => importInputRef.current?.click()}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700 cursor-pointer"
+            title="Import scripts from JSON"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Import</span>
           </button>
           <button
-            onClick={handleExportJSON}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition-all cursor-pointer"
-            title="Export all scripts as JSON"
+            onClick={() => {
+              const blob = new Blob([JSON.stringify(userScripts, null, 2)], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `userscripts-${new Date().toISOString().slice(0, 10)}.json`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            Export
+            <span>Export JSON</span>
           </button>
           <button
             onClick={onResetDefaults}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 text-xs font-medium border border-slate-700 transition-all cursor-pointer"
-            title="Restore default curated scripts"
+            className="p-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white border border-slate-700 cursor-pointer"
+            title="Reset default scripts"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Reset
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Main Split Layout */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar: Scripts List */}
-        <div className="w-80 md:w-96 border-r border-slate-800 bg-slate-900/50 flex flex-col shrink-0">
-          {/* Search & Category Filter */}
-          <div className="p-3 border-b border-slate-800/80 space-y-2">
+        {/* Left Script Sidebar */}
+        <aside className="w-72 md:w-80 border-r border-slate-800 bg-slate-900/40 flex flex-col shrink-0">
+          <div className="p-3 border-b border-slate-800 space-y-2">
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search scripts & patterns..."
+                placeholder="Filter scripts..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-purple-500 transition-colors"
+                className="w-full pl-8 pr-3 py-1.5 rounded-md bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500"
               />
             </div>
-            <div className="flex items-center gap-1 overflow-x-auto pb-1 text-[11px] no-scrollbar">
+            <div className="flex items-center gap-0.5 bg-slate-950 p-0.5 rounded-md border border-slate-800 text-[11px] overflow-x-auto">
               {(['all', 'styling', 'privacy', 'utility', 'automation'] as const).map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setCategoryFilter(cat)}
-                  className={`px-2.5 py-1 rounded-md capitalize font-medium whitespace-nowrap transition-all cursor-pointer ${
-                    categoryFilter === cat
-                      ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                  className={`px-2 py-1 rounded capitalize cursor-pointer ${
+                    categoryFilter === cat ? 'bg-slate-800 text-white font-medium' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
                   {cat}
@@ -220,323 +343,325 @@ export const UserScriptsView: React.FC<UserScriptsViewProps> = ({
             </div>
           </div>
 
-          {/* Script Items List */}
-          <div className="flex-1 overflow-y-auto p-2 space-y-1.5 custom-scrollbar">
-            {filteredScripts.length === 0 ? (
-              <div className="text-center py-12 px-4 text-slate-500">
-                <Code2 className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                <p className="text-xs">No scripts match your filter.</p>
-              </div>
-            ) : (
-              filteredScripts.map((script) => {
-                const isSelected = script.id === selectedScript?.id;
-                return (
-                  <div
-                    key={script.id}
-                    onClick={() => {
-                      setSelectedScriptId(script.id);
-                      setIsEditing(false);
-                    }}
-                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-purple-950/30 border-purple-500/50 shadow-sm'
-                        : 'bg-slate-900/60 border-slate-800/80 hover:bg-slate-800/40 hover:border-slate-700'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-1.5">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded border ${
-                            script.scriptType === 'javascript'
-                              ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                              : 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30'
-                          }`}
-                        >
-                          {script.scriptType === 'javascript' ? 'JS' : 'CSS'}
-                        </span>
-                        <h3 className="text-xs font-semibold text-slate-200 truncate max-w-[170px]">
-                          {script.name}
-                        </h3>
-                      </div>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onToggleScript(script.id);
-                        }}
-                        className={`w-8 h-4.5 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
-                          script.enabled ? 'bg-purple-600' : 'bg-slate-700'
-                        }`}
-                        title={script.enabled ? 'Enabled' : 'Disabled'}
-                      >
-                        <div
-                          className={`w-3.5 h-3.5 rounded-full bg-white transition-transform ${
-                            script.enabled ? 'translate-x-3.5' : 'translate-x-0'
-                          }`}
-                        />
-                      </button>
-                    </div>
-
-                    <p className="text-[11px] text-slate-400 line-clamp-2 mb-2 leading-relaxed">
-                      {script.description}
-                    </p>
-
-                    <div className="flex items-center justify-between text-[10px] text-slate-500 pt-1 border-t border-slate-800/50">
-                      <span className="font-mono text-slate-400 truncate max-w-[140px]">
-                        {script.matchPattern}
-                      </span>
-                      <span>v{script.version}</span>
-                    </div>
+          <div className="flex-1 overflow-y-auto divide-y divide-slate-800/70">
+            {filteredScripts.map((script) => {
+              const isSelected = script.id === selectedScript?.id;
+              return (
+                <div
+                  key={script.id}
+                  onClick={() => {
+                    setSelectedScriptId(script.id);
+                    setIsEditing(false);
+                    setSandboxLogs([]);
+                    setSandboxMeta(null);
+                  }}
+                  className={`p-3.5 cursor-pointer transition-colors ${
+                    isSelected ? 'bg-slate-900' : 'hover:bg-slate-900/50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-xs font-semibold text-white truncate">{script.name}</h3>
+                    <input
+                      type="checkbox"
+                      checked={script.enabled}
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        onToggleScript(script.id);
+                      }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="accent-indigo-500 w-3.5 h-3.5 cursor-pointer shrink-0"
+                      title={script.enabled ? 'Enabled' : 'Disabled'}
+                    />
                   </div>
-                );
-              })
+                  <p className="text-[11px] text-slate-400 line-clamp-2 mt-1">{script.description}</p>
+                  <div className="text-[10px] text-slate-500 font-mono mt-1.5 truncate">
+                    {script.scriptType.toUpperCase()} · {script.matchPattern}
+                  </div>
+                </div>
+              );
+            })}
+            {filteredScripts.length === 0 && (
+              <div className="p-8 text-center text-xs text-slate-500">No scripts match your filter.</div>
             )}
           </div>
-        </div>
+        </aside>
 
-        {/* Right Detail & Code Editor Panel */}
-        <div className="flex-1 flex flex-col bg-slate-950 overflow-hidden">
+        {/* Right Editor & Sandbox */}
+        <main className="flex-1 flex flex-col bg-slate-950 overflow-hidden">
           {selectedScript ? (
             <>
-              {/* Script Action Bar */}
-              <div className="px-6 py-3.5 border-b border-slate-800 bg-slate-900/40 flex flex-wrap items-center justify-between gap-3 shrink-0">
-                <div className="flex items-center gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h2 className="text-sm font-bold text-white">{selectedScript.name}</h2>
-                      <span
-                        className={`text-[10px] uppercase font-bold px-1.5 py-0.5 rounded border ${
-                          selectedScript.scriptType === 'javascript'
-                            ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                            : 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30'
-                        }`}
-                      >
-                        {selectedScript.scriptType}
-                      </span>
-                      <span className="text-[11px] text-slate-400 font-mono">
-                        Pattern: <span className="text-purple-300">{selectedScript.matchPattern}</span>
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-400 mt-0.5">{selectedScript.description}</p>
+              <div className="px-6 py-3 border-b border-slate-800 bg-slate-900/40 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-white">{selectedScript.name}</div>
+                  <div className="text-[11px] text-slate-400 font-mono mt-0.5 flex items-center gap-2 flex-wrap">
+                    <span className="uppercase">{selectedScript.scriptType}</span>
+                    <span>·</span>
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        value={editedPattern}
+                        onChange={(e) => setEditedPattern(e.target.value)}
+                        className="px-2 py-0.5 bg-slate-950 border border-slate-700 rounded text-slate-200 w-56"
+                      />
+                    ) : (
+                      <span>{selectedScript.matchPattern}</span>
+                    )}
+                    <span>·</span>
+                    <span>{selectedScript.runCount || 0} runs</span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <button
-                    onClick={handleTestRun}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-all shadow-sm cursor-pointer"
-                    title={`Execute immediately in [${activeTab?.title || 'Current Tab'}]`}
+                    onClick={handleRunSelected}
+                    disabled={isRunningSandbox}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-medium cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5" />
-                    Inject & Run
+                    <span>
+                      {selectedScript.scriptType === 'css'
+                        ? 'Apply CSS'
+                        : isRunningSandbox
+                        ? 'Running...'
+                        : 'Test in Sandbox'}
+                    </span>
                   </button>
+
+                  {selectedScript.scriptType === 'css' && (
+                    <button
+                      onClick={handleRemoveInjectedCss}
+                      className="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700 cursor-pointer"
+                    >
+                      Revert CSS
+                    </button>
+                  )}
 
                   {isEditing ? (
                     <button
                       onClick={handleSaveEdit}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold transition-all cursor-pointer"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5" />
-                      Save Code
+                      <span>Save</span>
                     </button>
                   ) : (
                     <button
                       onClick={handleStartEdit}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition-all cursor-pointer"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs border border-slate-700 cursor-pointer"
                     >
                       <Code2 className="w-3.5 h-3.5" />
-                      Edit Code
+                      <span>Edit</span>
                     </button>
                   )}
 
                   <button
-                    onClick={handleCopyCode}
-                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-all cursor-pointer"
-                    title="Copy Code"
+                    onClick={handleExportUserJs}
+                    className="px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700 cursor-pointer"
+                    title="Export as .user.js / .user.css"
                   >
-                    {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                    .{selectedScript.scriptType === 'javascript' ? 'user.js' : 'user.css'}
+                  </button>
+
+                  <button
+                    onClick={handleCopyCode}
+                    className="p-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer"
+                    title="Copy code"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   </button>
 
                   <button
                     onClick={() => onDeleteScript(selectedScript.id)}
-                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/40 text-slate-400 hover:text-rose-400 border border-slate-700 transition-all cursor-pointer"
-                    title="Delete Script"
+                    className="p-1.5 rounded-md bg-slate-800 hover:bg-rose-950 text-slate-400 hover:text-rose-400 border border-slate-700 cursor-pointer"
+                    title="Delete script"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
 
-              {/* Test Run Success Banner */}
-              <AnimatePresence>
-                {testRunNotice && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="px-6 py-2 bg-emerald-950/40 border-b border-emerald-500/30 text-emerald-300 text-xs flex items-center gap-2"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span>{testRunNotice}</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {/* URL Pattern Match Tester Strip */}
+              <div className="px-6 py-2 bg-slate-900/20 border-b border-slate-800 flex flex-wrap items-center gap-3 text-xs">
+                <span className="text-slate-400 shrink-0">Match test URL:</span>
+                <input
+                  type="text"
+                  value={testUrl}
+                  onChange={(e) => setTestUrl(e.target.value)}
+                  className="flex-1 min-w-[200px] px-2.5 py-1 bg-slate-900 border border-slate-800 rounded font-mono text-[11px] text-slate-200 focus:outline-none focus:border-indigo-500"
+                />
+                <span className={`font-mono text-[11px] ${matchesTestUrl ? 'text-emerald-400' : 'text-slate-500'}`}>
+                  {matchesTestUrl ? 'Matches pattern' : 'Does not match'}
+                </span>
+              </div>
 
-              {/* Code Editor View */}
-              <div className="flex-1 flex flex-col overflow-hidden relative">
+              {/* Editor Area with Line Numbers */}
+              <div className="flex-1 flex overflow-auto font-mono text-xs bg-slate-950">
+                <div className="py-4 px-3 bg-slate-900/40 border-r border-slate-800 text-right text-slate-600 select-none shrink-0 leading-relaxed">
+                  {Array.from({ length: lineCount }, (_, i) => (
+                    <div key={i}>{i + 1}</div>
+                  ))}
+                </div>
                 {isEditing ? (
                   <textarea
                     value={editedCode}
                     onChange={(e) => setEditedCode(e.target.value)}
-                    className="w-full h-full p-6 font-mono text-xs text-purple-200 bg-slate-950 focus:outline-none resize-none leading-relaxed selection:bg-purple-900 selection:text-white"
-                    placeholder="Enter script code here..."
+                    onKeyDown={(e) => {
+                      if (e.key === 'Tab') {
+                        e.preventDefault();
+                        const target = e.currentTarget;
+                        const start = target.selectionStart;
+                        const end = target.selectionEnd;
+                        const next = `${editedCode.slice(0, start)}  ${editedCode.slice(end)}`;
+                        setEditedCode(next);
+                        requestAnimationFrame(() => {
+                          target.selectionStart = target.selectionEnd = start + 2;
+                        });
+                      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+                        e.preventDefault();
+                        handleSaveEdit();
+                      }
+                    }}
+                    className="flex-1 p-4 bg-transparent text-slate-200 focus:outline-none resize-none leading-relaxed"
                     spellCheck={false}
                   />
                 ) : (
-                  <div className="w-full h-full p-6 overflow-auto font-mono text-xs text-purple-200 bg-slate-950 leading-relaxed custom-scrollbar selection:bg-purple-900 selection:text-white">
-                    <pre className="whitespace-pre-wrap">{selectedScript.code}</pre>
-                  </div>
+                  <pre className="flex-1 p-4 text-slate-200 whitespace-pre-wrap leading-relaxed">{selectedScript.code}</pre>
                 )}
-
-                {/* Status Bar */}
-                <div className="px-6 py-2 bg-slate-900/80 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between shrink-0">
-                  <div className="flex items-center gap-4">
-                    <span>
-                      Language: <strong className="text-slate-200 uppercase">{selectedScript.scriptType}</strong>
-                    </span>
-                    <span>
-                      Author: <strong className="text-slate-200">{selectedScript.author}</strong>
-                    </span>
-                    <span>
-                      Executions: <strong className="text-slate-200">{selectedScript.runCount || 0}</strong>
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className={`w-2 h-2 rounded-full ${selectedScript.enabled ? 'bg-emerald-500 animate-pulse' : 'bg-slate-600'}`} />
-                    <span className="text-slate-300 font-medium">{selectedScript.enabled ? 'Active on matched pages' : 'Disabled'}</span>
-                  </div>
-                </div>
               </div>
+
+              {/* Sandbox Output Console */}
+              {sandboxLogs.length > 0 && (
+                <div className="border-t border-slate-800 bg-slate-900/80 p-4 max-h-48 overflow-y-auto font-mono text-xs space-y-1 shrink-0">
+                  <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5 font-sans">
+                    <span className="flex items-center gap-1.5 font-medium text-slate-200">
+                      <Terminal className="w-3.5 h-3.5" />
+                      Execution Output
+                    </span>
+                    <div className="flex items-center gap-3">
+                      {sandboxMeta && <span className="font-mono">{sandboxMeta}</span>}
+                      <button onClick={() => setSandboxLogs([])} className="text-slate-400 hover:text-white cursor-pointer">
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+                  {sandboxLogs.map((l, i) => (
+                    <div
+                      key={i}
+                      className={
+                        l.level === 'error'
+                          ? 'text-rose-400'
+                          : l.level === 'warn'
+                          ? 'text-amber-300'
+                          : l.level === 'result'
+                          ? 'text-emerald-400'
+                          : 'text-slate-200'
+                      }
+                    >
+                      {l.text}
+                    </div>
+                  ))}
+                </div>
+              )}
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-slate-500">
-              <p>Select a script to view details or create a new one.</p>
+            <div className="flex-1 flex items-center justify-center text-xs text-slate-500">
+              Select a script or create a new one.
             </div>
           )}
-        </div>
+        </main>
       </div>
 
-      {/* Create New Script Modal */}
+      {/* Create Script Modal */}
       {isCreatingNew && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <motion.div
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4"
-          >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <div className="flex items-center gap-2.5">
-                <Code2 className="w-5 h-5 text-purple-400" />
-                <h3 className="text-sm font-bold text-white">Create New User Script</h3>
-              </div>
-              <button
-                onClick={() => setIsCreatingNew(false)}
-                className="text-slate-400 hover:text-white text-xs cursor-pointer"
-              >
-                Cancel
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4 text-xs">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+              <h3 className="text-sm font-semibold text-white">Create User Script</h3>
+              <button onClick={() => setIsCreatingNew(false)} className="text-slate-400 hover:text-white cursor-pointer">
+                <X className="w-4 h-4" />
               </button>
             </div>
-
             <form onSubmit={handleCreateSubmit} className="space-y-3">
               <div>
-                <label className="text-[11px] font-semibold text-slate-300 block mb-1">Script Title</label>
+                <label className="block text-slate-400 mb-1">Script Name</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g., Clean Medium Paywalls or OLED Dark Mod"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-purple-500"
+                  className="w-full px-3 py-1.5 rounded-md bg-slate-950 border border-slate-700 text-white"
                 />
               </div>
-
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-300 block mb-1">Engine Type</label>
+                  <label className="block text-slate-400 mb-1">Type</label>
                   <select
                     value={newType}
-                    onChange={(e) => setNewType(e.target.value as any)}
-                    className="w-full px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-purple-500"
+                    onChange={(e) => setNewType(e.target.value as 'javascript' | 'css')}
+                    className="w-full px-3 py-1.5 rounded-md bg-slate-950 border border-slate-700 text-white"
                   >
-                    <option value="javascript">JavaScript (Executable)</option>
-                    <option value="css">CSS (Stylesheet Override)</option>
+                    <option value="javascript">JavaScript</option>
+                    <option value="css">CSS</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-300 block mb-1">Category</label>
+                  <label className="block text-slate-400 mb-1">Category</label>
                   <select
                     value={newCategory}
-                    onChange={(e) => setNewCategory(e.target.value as any)}
-                    className="w-full px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-purple-500"
+                    onChange={(e) => setNewCategory(e.target.value as typeof newCategory)}
+                    className="w-full px-3 py-1.5 rounded-md bg-slate-950 border border-slate-700 text-white"
                   >
-                    <option value="utility">Utility & Tools</option>
-                    <option value="styling">Styling & Theme</option>
-                    <option value="privacy">Privacy & Security</option>
+                    <option value="utility">Utility</option>
+                    <option value="styling">Styling</option>
+                    <option value="privacy">Privacy</option>
                     <option value="automation">Automation</option>
                   </select>
                 </div>
               </div>
-
               <div>
-                <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-                  URL Match Pattern (Regex or Glob)
-                </label>
+                <label className="block text-slate-400 mb-1">URL Match Pattern (Glob or /regex/)</label>
                 <input
                   type="text"
                   value={newPattern}
                   onChange={(e) => setNewPattern(e.target.value)}
-                  placeholder="*://*/* or *://*.github.com/*"
-                  className="w-full px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 font-mono text-xs text-purple-300 focus:outline-none focus:border-purple-500"
+                  className="w-full px-3 py-1.5 rounded-md bg-slate-950 border border-slate-700 font-mono text-white"
                 />
               </div>
-
               <div>
-                <label className="text-[11px] font-semibold text-slate-300 block mb-1">Description</label>
+                <label className="block text-slate-400 mb-1">Description</label>
                 <input
                   type="text"
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
-                  placeholder="What does this script do?"
-                  className="w-full px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:border-purple-500"
+                  className="w-full px-3 py-1.5 rounded-md bg-slate-950 border border-slate-700 text-white"
                 />
               </div>
-
               <div>
-                <label className="text-[11px] font-semibold text-slate-300 block mb-1">Initial Code</label>
+                <label className="block text-slate-400 mb-1">Code</label>
                 <textarea
                   rows={5}
                   value={newCode}
                   onChange={(e) => setNewCode(e.target.value)}
-                  className="w-full p-3 rounded-lg bg-slate-950 border border-slate-700 font-mono text-xs text-purple-200 focus:outline-none focus:border-purple-500 resize-none leading-relaxed"
+                  className="w-full p-3 rounded-md bg-slate-950 border border-slate-700 font-mono text-white"
                 />
               </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsCreatingNew(false)}
-                  className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 cursor-pointer"
+                  className="px-3 py-1.5 rounded-md bg-slate-800 text-slate-300 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white shadow-lg cursor-pointer"
+                  className="px-4 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white font-medium cursor-pointer"
                 >
-                  Install Script
+                  Save Script
                 </button>
               </div>
             </form>
-          </motion.div>
+          </div>
         </div>
       )}
     </div>
