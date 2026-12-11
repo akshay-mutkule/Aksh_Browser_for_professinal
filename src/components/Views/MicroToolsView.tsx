@@ -28,7 +28,9 @@ import {
   Maximize2,
   Minimize2,
   Save,
-  CheckCircle2
+  CheckCircle2,
+  Download,
+  Upload
 } from 'lucide-react';
 import { Tab, GeneratedMicroTool } from '../../types';
 import { generateMicroTool } from '../../services/api';
@@ -73,6 +75,8 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
   const sampleJwt =
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkFrc2ggRXhwbG9yZXIiLCJyb2xlIjoiQXJjaGl0ZWN0IiwiZXhwIjoxNzYwMTQwODAwLCJpYXQiOjE3NDQ1ODQwMDB9.4z_SampleSignatureAkshAIBrowser2026';
   const [jwtInput, setJwtInput] = useState(sampleJwt);
+  const [jwtSecret, setJwtSecret] = useState('aksh-dev-secret-2026');
+  const [jwtSigStatus, setJwtSigStatus] = useState<'idle' | 'verified' | 'invalid' | 'unsupported'>('idle');
   const [jsonInput, setJsonInput] = useState('{\n  "engine": "Aksh AI Browser",\n  "version": "3.8.0",\n  "features": ["Neural Vault", "Diff Studio", "Micro-Tools"],\n  "performance": { "fps": 120, "latencyMs": 8 }\n}');
   const [jsonIndent, setJsonIndent] = useState<2 | 4 | 'compact'>(2);
   const [jsonError, setJsonError] = useState<string | null>(null);
@@ -99,11 +103,85 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
         expDate = new Date(payload.exp * 1000);
         isExpired = expDate.getTime() < Date.now();
       }
-      return { header, payload, expDate, isExpired, signature: parts[2] || '' };
+      return { header, payload, expDate, isExpired, signature: parts[2] || '', signingInput: `${parts[0]}.${parts[1]}` };
     } catch {
       return null;
     }
   }, [jwtInput]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const verifySignature = async () => {
+      if (!parsedJwt || !parsedJwt.signature || !jwtSecret) {
+        setJwtSigStatus('idle');
+        return;
+      }
+      const alg = String(parsedJwt.header?.alg || '').toUpperCase();
+      if (alg !== 'HS256') {
+        setJwtSigStatus('unsupported');
+        return;
+      }
+      try {
+        const enc = new TextEncoder();
+        const key = await crypto.subtle.importKey(
+          'raw',
+          enc.encode(jwtSecret),
+          { name: 'HMAC', hash: 'SHA-256' },
+          false,
+          ['verify']
+        );
+        let b64 = parsedJwt.signature.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const sigBytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) sigBytes[i] = bin.charCodeAt(i);
+        const ok = await crypto.subtle.verify('HMAC', key, sigBytes, enc.encode(parsedJwt.signingInput));
+        if (!cancelled) setJwtSigStatus(ok ? 'verified' : 'invalid');
+      } catch {
+        if (!cancelled) setJwtSigStatus('invalid');
+      }
+    };
+    verifySignature();
+    return () => {
+      cancelled = true;
+    };
+  }, [parsedJwt, jwtSecret]);
+
+  const handleSignSampleJwt = async () => {
+    if (!jwtSecret) return;
+    try {
+      const toB64Url = (bytes: Uint8Array) =>
+        btoa(String.fromCharCode(...bytes))
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '');
+      const enc = new TextEncoder();
+      const header = toB64Url(enc.encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));
+      const nowSec = Math.floor(Date.now() / 1000);
+      const payload = toB64Url(
+        enc.encode(
+          JSON.stringify({
+            sub: 'aksh-user-01',
+            name: 'Aksh Explorer',
+            role: 'Architect',
+            iat: nowSec,
+            exp: nowSec + 3600,
+          })
+        )
+      );
+      const signingInput = `${header}.${payload}`;
+      const key = await crypto.subtle.importKey(
+        'raw',
+        enc.encode(jwtSecret),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign']
+      );
+      const sigBuf = await crypto.subtle.sign('HMAC', key, enc.encode(signingInput));
+      const sig = toB64Url(new Uint8Array(sigBuf));
+      setJwtInput(`${signingInput}.${sig}`);
+    } catch {}
+  };
 
   const formattedJson = useMemo(() => {
     try {
@@ -172,10 +250,23 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
   // 3. Cryptographic Hasher & UUID Forge State
   // ----------------------------------------------------
   const [hashInput, setHashInput] = useState('Aksh AI Browser 2026 Core');
+  const [expectedSha256, setExpectedSha256] = useState('');
+  const [b64DecodeInput, setB64DecodeInput] = useState('QWtzaCBBSSBCcm93c2VyIDIwMjYgQ29yZQ==');
   const [sha256Hash, setSha256Hash] = useState('');
   const [sha512Hash, setSha512Hash] = useState('');
   const [base64Encoded, setBase64Encoded] = useState('');
   const [generatedUuids, setGeneratedUuids] = useState<string[]>([]);
+
+  const decodedBase64 = useMemo(() => {
+    try {
+      const bin = atob(b64DecodeInput.trim());
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    } catch {
+      return 'Invalid Base64 sequence';
+    }
+  }, [b64DecodeInput]);
 
   useEffect(() => {
     const calcHashes = async () => {
@@ -196,8 +287,12 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
           .join('');
         setSha512Hash(hex512);
 
-        // Base64
-        setBase64Encoded(btoa(unescape(encodeURIComponent(hashInput))));
+        // Base64 (UTF-8 safe)
+        let binary = '';
+        data.forEach((b) => {
+          binary += String.fromCharCode(b);
+        });
+        setBase64Encoded(btoa(binary));
       } catch {
         // Fallback
       }
@@ -291,6 +386,40 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
     ['Gemini 2.5 Flash', '1,000,000', '110ms', '88.4%'],
   ]);
 
+  const [showTableImport, setShowTableImport] = useState(false);
+  const [tableRawImport, setTableRawImport] = useState('');
+
+  const handleImportTableRaw = () => {
+    const lines = tableRawImport
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (lines.length === 0) return;
+
+    const isMd = lines.some((l) => l.startsWith('|'));
+    const parsedRows: string[][] = [];
+    for (const line of lines) {
+      if (isMd) {
+        if (/^\|?[\s:-]+\|[\s|:-]*$/.test(line)) continue; // skip divider row
+        const cells = line
+          .replace(/^\|/, '')
+          .replace(/\|$/, '')
+          .split('|')
+          .map((c) => c.trim());
+        if (cells.length > 0) parsedRows.push(cells);
+      } else {
+        const cells = line.split(',').map((c) => c.trim().replace(/^"(.*)"$/, '$1').replace(/""/g, '"'));
+        if (cells.length > 0) parsedRows.push(cells);
+      }
+    }
+    if (parsedRows.length > 0) {
+      const maxCols = Math.max(...parsedRows.map((r) => r.length));
+      setTableData(parsedRows.map((r) => [...r, ...Array(Math.max(0, maxCols - r.length)).fill('')]));
+      setShowTableImport(false);
+      setTableRawImport('');
+    }
+  };
+
   const tableOutputs = useMemo(() => {
     // Markdown
     const headers = tableData[0] || [];
@@ -368,6 +497,7 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
   // ----------------------------------------------------
   const [aiToolPrompt, setAiToolPrompt] = useState('');
   const [isSynthesizing, setIsSynthesizing] = useState(false);
+  const [synthError, setSynthError] = useState<string | null>(null);
   const [activeGeneratedTool, setActiveGeneratedTool] = useState<GeneratedMicroTool | null>(null);
   const [savedTools, setSavedTools] = useState<GeneratedMicroTool[]>([]);
   const [viewSourceMode, setViewSourceMode] = useState(false);
@@ -377,7 +507,9 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
     try {
       const stored = localStorage.getItem('aksh_saved_microtools');
       if (stored) {
-        setSavedTools(JSON.parse(stored));
+        const parsed = JSON.parse(stored);
+        setSavedTools(parsed);
+        if (parsed.length > 0) setActiveGeneratedTool(parsed[0]);
       } else {
         // Default seed tool
         const defaultTool: GeneratedMicroTool = {
@@ -406,7 +538,7 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
 </head>
 <body>
   <h2>Mortgage & Loan EMI Calculator</h2>
-  <p>Instant reactive amortization estimate powered by Aksh AI Browser.</p>
+  <p>Instant reactive amortization estimate.</p>
   <div class="form-group">
     <label>Loan Principal Amount ($)</label>
     <input type="number" id="p" value="350000" step="5000">
@@ -453,6 +585,7 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
   const handleSynthesizeTool = async () => {
     if (!aiToolPrompt.trim() || isSynthesizing) return;
     setIsSynthesizing(true);
+    setSynthError(null);
     try {
       const res = await generateMicroTool(aiToolPrompt.trim());
       setActiveGeneratedTool(res);
@@ -464,10 +597,20 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
       } catch {}
       setAiToolPrompt('');
     } catch (err: any) {
-      alert('Error generating tool: ' + (err.message || 'Check connection'));
+      setSynthError(err.message || 'Unable to synthesize tool. Verify your connection and try again.');
     } finally {
       setIsSynthesizing(false);
     }
+  };
+
+  const handleDownloadToolHtml = (tool: GeneratedMicroTool) => {
+    const blob = new Blob([tool.code], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${tool.title.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'micro-tool'}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handleDeleteSavedTool = (id: string, e: React.MouseEvent) => {
@@ -568,14 +711,9 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
             <Wrench className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold text-slate-100 tracking-tight">Aksh Micro-Tool Studio</h1>
-              <span className="text-[10px] font-semibold tracking-wider uppercase text-cyan-400 bg-cyan-950/80 border border-cyan-800/60 px-2 py-0.5 rounded-full">
-                Frontier Utilities
-              </span>
-            </div>
+            <h1 className="text-lg font-bold text-slate-100 tracking-tight">Aksh Micro-Tool Studio</h1>
             <p className="text-xs text-slate-400">
-              Zero-latency developer utilities, formatting engines & Gemini prompt-to-app synthesizer
+              Local WebCrypto &amp; developer utilities &middot; Prompt-to-app synthesizer
             </p>
           </div>
         </div>
@@ -784,13 +922,11 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
                         <span>Payload (Claims)</span>
                         {parsedJwt.expDate && (
                           <span
-                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                              parsedJwt.isExpired
-                                ? 'bg-rose-950 text-rose-300 border border-rose-800/60'
-                                : 'bg-emerald-950 text-emerald-300 border border-emerald-800/60'
+                            className={`text-[11px] font-semibold ${
+                              parsedJwt.isExpired ? 'text-rose-400' : 'text-emerald-400'
                             }`}
                           >
-                            {parsedJwt.isExpired ? 'Expired' : 'Active'}
+                            {parsedJwt.isExpired ? 'Expired' : 'Active'} &middot; {parsedJwt.expDate.toLocaleDateString()}
                           </span>
                         )}
                       </div>
@@ -805,6 +941,56 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
                     <span>Unable to parse JWT. Ensure token format contains valid Base64 segments.</span>
                   </div>
                 )}
+
+                {/* Real WebCrypto HS256 Signature Verifier */}
+                <div className="pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center gap-3">
+                  <div className="flex-1 flex items-center gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
+                      HS256 Secret:
+                    </span>
+                    <input
+                      type="text"
+                      value={jwtSecret}
+                      onChange={(e) => setJwtSecret(e.target.value)}
+                      placeholder="Enter HMAC secret key to verify signature..."
+                      className="flex-1 px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg font-mono text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span
+                      className={`text-xs font-semibold flex items-center gap-1 ${
+                        jwtSigStatus === 'verified'
+                          ? 'text-emerald-400'
+                          : jwtSigStatus === 'invalid'
+                          ? 'text-rose-400'
+                          : 'text-slate-400'
+                      }`}
+                    >
+                      {jwtSigStatus === 'verified' ? (
+                        <>
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Signature Verified
+                        </>
+                      ) : jwtSigStatus === 'invalid' ? (
+                        <>
+                          <AlertTriangle className="w-3.5 h-3.5" />
+                          Invalid Signature
+                        </>
+                      ) : jwtSigStatus === 'unsupported' ? (
+                        'Non-HS256 Alg'
+                      ) : (
+                        'Enter secret to verify'
+                      )}
+                    </span>
+                    <button
+                      onClick={handleSignSampleJwt}
+                      className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-cyan-300 rounded-lg cursor-pointer"
+                      title="Generate and sign a live HS256 token using WebCrypto"
+                    >
+                      Sign Test JWT
+                    </button>
+                  </div>
+                </div>
               </div>
 
               {/* JSON Formatter & Minifier */}
@@ -1067,20 +1253,72 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Base64 */}
+                  {/* Checksum Verification */}
                   <div>
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="font-bold text-slate-400 uppercase tracking-wider">Base64 Encoded</span>
-                      <button
-                        onClick={() => handleCopy('b64', base64Encoded)}
-                        className="text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
-                      >
-                        {copiedKey === 'b64' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                        <span>Copy</span>
-                      </button>
+                      <span className="font-bold text-slate-400 uppercase tracking-wider">Verify Expected SHA-256</span>
+                      {expectedSha256.trim() && (
+                        <span
+                          className={`font-semibold ${
+                            expectedSha256.trim().toLowerCase() === sha256Hash.toLowerCase()
+                              ? 'text-emerald-400'
+                              : 'text-rose-400'
+                          }`}
+                        >
+                          {expectedSha256.trim().toLowerCase() === sha256Hash.toLowerCase()
+                            ? '✓ Checksum Match'
+                            : '✕ Mismatch'}
+                        </span>
+                      )}
                     </div>
-                    <div className="p-2.5 bg-slate-900 border border-slate-800 rounded-xl font-mono text-xs text-amber-300 break-all">
-                      {base64Encoded || '...'}
+                    <input
+                      type="text"
+                      value={expectedSha256}
+                      onChange={(e) => setExpectedSha256(e.target.value)}
+                      placeholder="Paste expected SHA-256 hex digest to compare..."
+                      className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl font-mono text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+
+                  {/* Base64 Encode & Decode */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <div className="flex items-center justify-between text-xs mb-1">
+                        <span className="font-bold text-slate-400 uppercase tracking-wider">Base64 Encoded</span>
+                        <button
+                          onClick={() => handleCopy('b64', base64Encoded)}
+                          className="text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                        >
+                          {copiedKey === 'b64' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                          <span>Copy</span>
+                        </button>
+                      </div>
+                      <div className="p-2.5 bg-slate-900 border border-slate-800 rounded-xl font-mono text-xs text-amber-300 break-all">
+                        {base64Encoded || '...'}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between text-xs mb-1">
+                        <span className="font-bold text-slate-400 uppercase tracking-wider">Base64 Decoder</span>
+                        <button
+                          onClick={() => handleCopy('b64_dec', decodedBase64)}
+                          className="text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                        >
+                          {copiedKey === 'b64_dec' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                          <span>Copy</span>
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        value={b64DecodeInput}
+                        onChange={(e) => setB64DecodeInput(e.target.value)}
+                        placeholder="Paste Base64 string..."
+                        className="w-full px-2.5 py-1.5 mb-1.5 bg-slate-900 border border-slate-800 rounded-lg font-mono text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                      />
+                      <div className="p-2 bg-slate-900 border border-slate-800 rounded-lg font-mono text-xs text-emerald-300 break-all">
+                        {decodedBase64}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1251,7 +1489,7 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
               {/* Live Preview Card */}
               <div className="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-3">
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block">
-                  Simulated Render Preview
+                  Live Contrast Preview
                 </span>
                 <div
                   style={{ backgroundColor: bgColor, color: fgColor }}
@@ -1366,6 +1604,13 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
                   </span>
                   <div className="flex items-center gap-2">
                     <button
+                      onClick={() => setShowTableImport(!showTableImport)}
+                      className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs rounded-lg text-slate-200 flex items-center gap-1 cursor-pointer"
+                    >
+                      <Upload className="w-3 h-3" />
+                      <span>Import CSV / MD</span>
+                    </button>
+                    <button
                       onClick={() => {
                         setTableData((prev) => [...prev, prev[0].map(() => 'New Cell')]);
                       }}
@@ -1377,6 +1622,32 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
                   </div>
                 </div>
 
+                {showTableImport && (
+                  <div className="p-3 bg-slate-900 border border-slate-800 rounded-xl space-y-2">
+                    <textarea
+                      rows={4}
+                      value={tableRawImport}
+                      onChange={(e) => setTableRawImport(e.target.value)}
+                      placeholder="Paste CSV rows or Markdown table pipes..."
+                      className="w-full p-2.5 bg-slate-950 border border-slate-800 rounded-lg font-mono text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <button
+                        onClick={() => setShowTableImport(false)}
+                        className="px-2.5 py-1 text-xs text-slate-400 hover:text-white cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={handleImportTableRaw}
+                        className="px-3 py-1 bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold text-xs rounded-lg cursor-pointer"
+                      >
+                        Parse into Grid
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs text-left border-collapse">
                     <thead>
@@ -1387,7 +1658,7 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
                               type="text"
                               value={col}
                               onChange={(e) => {
-                                const copy = [...tableData];
+                                const copy = tableData.map((r) => [...r]);
                                 copy[0][ci] = e.target.value;
                                 setTableData(copy);
                               }}
@@ -1406,7 +1677,7 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
                                 type="text"
                                 value={cell}
                                 onChange={(e) => {
-                                  const copy = [...tableData];
+                                  const copy = tableData.map((r) => [...r]);
                                   copy[ri + 1][ci] = e.target.value;
                                   setTableData(copy);
                                 }}
@@ -1422,7 +1693,7 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
               </div>
 
               {/* Exports */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Markdown */}
                 <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
                   <div className="flex items-center justify-between">
@@ -1454,6 +1725,23 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
                   </div>
                   <pre className="font-mono text-xs text-purple-300 bg-slate-900 p-3 rounded-xl overflow-x-auto max-h-40">
                     {tableOutputs.csv}
+                  </pre>
+                </div>
+
+                {/* JSON */}
+                <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">JSON Array</span>
+                    <button
+                      onClick={() => handleCopy('tbl_json', tableOutputs.json)}
+                      className="text-xs text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                    >
+                      {copiedKey === 'tbl_json' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>Copy</span>
+                    </button>
+                  </div>
+                  <pre className="font-mono text-xs text-emerald-300 bg-slate-900 p-3 rounded-xl overflow-x-auto max-h-40">
+                    {tableOutputs.json}
                   </pre>
                 </div>
               </div>
@@ -1707,19 +1995,26 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
                     </button>
                   ))}
                 </div>
+
+                {synthError && (
+                  <div className="p-3 bg-rose-950/40 border border-rose-800/60 rounded-xl text-xs text-rose-300 flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    <span>{synthError}</span>
+                  </div>
+                )}
               </div>
 
               {/* Active Synthesized Tool Preview */}
               {activeGeneratedTool ? (
                 <div className="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl space-y-0">
-                  <div className="px-5 py-3.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
+                  <div className="px-5 py-3.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="text-sm font-bold text-slate-100 flex items-center gap-2">
-                        <span>{activeGeneratedTool.title}</span>
-                        <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-800/50">
-                          {activeGeneratedTool.category}
+                      <div className="flex items-baseline gap-2">
+                        <h3 className="text-sm font-bold text-slate-100">{activeGeneratedTool.title}</h3>
+                        <span className="text-[11px] font-mono text-purple-300 capitalize">
+                          &middot; {activeGeneratedTool.category}
                         </span>
-                      </h3>
+                      </div>
                       <p className="text-[11px] text-slate-400 mt-0.5">{activeGeneratedTool.description}</p>
                     </div>
 
@@ -1730,6 +2025,14 @@ export const MicroToolsView: React.FC<MicroToolsViewProps> = ({
                       >
                         <Code2 className="w-3 h-3" />
                         <span>{viewSourceMode ? 'Interactive View' : 'View Code'}</span>
+                      </button>
+                      <button
+                        onClick={() => handleDownloadToolHtml(activeGeneratedTool)}
+                        className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 rounded-lg flex items-center gap-1 cursor-pointer"
+                        title="Download standalone HTML file"
+                      >
+                        <Download className="w-3 h-3" />
+                        <span>.html</span>
                       </button>
                       <button
                         onClick={() => handleCopy('tool_code', activeGeneratedTool.code)}

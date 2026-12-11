@@ -1071,21 +1071,12 @@ Format cleanly with Markdown headers and bullet points.`;
           <span className="truncate max-w-[280px] sm:max-w-[360px] text-slate-700 font-mono text-[11px]" title={tab.url}>
             {tab.url}
           </span>
-          <span className="text-slate-300 hidden md:inline">|</span>
+          <span className="text-slate-300 hidden md:inline">&middot;</span>
           <div className="hidden md:flex items-center gap-1.5 text-slate-500 text-[11px]">
             <Clock className="w-3.5 h-3.5 text-slate-400" />
             <span>{readingStats.minutes} min read</span>
-            <span>({readingStats.words} words)</span>
-          </div>
-          <span className="text-slate-300 hidden lg:inline">|</span>
-          <div className="hidden lg:flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-mono font-medium shadow-2xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Kyber-1024 Post-Quantum
-            </span>
-            <span className="hidden xl:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-mono">
-              ~0.03g CO₂e &bull; 14ms
-            </span>
+            <span>&middot;</span>
+            <span>{readingStats.words} words</span>
           </div>
         </div>
 
@@ -1104,8 +1095,8 @@ Format cleanly with Markdown headers and bullet points.`;
             >
               <ListFilter className="w-3.5 h-3.5 text-blue-600" />
               <span className="hidden sm:inline">Outline</span>
-              <span className="px-1 py-0.2 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">
-                {headings.length}
+              <span className="text-[11px] font-mono text-blue-700 font-semibold">
+                ({headings.length})
               </span>
             </button>
           )}
