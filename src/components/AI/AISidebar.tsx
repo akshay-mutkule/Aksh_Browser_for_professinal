@@ -72,6 +72,8 @@ export const AISidebar: React.FC<AISidebarProps> = ({
   const [showSummaryMenu, setShowSummaryMenu] = useState(false);
   const [showTranslateMenu, setShowTranslateMenu] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [micError, setMicError] = useState<string | null>(null);
+  const recognitionRef = useRef<any>(null);
 
   // Advanced Mode Switcher: Copilot Chat vs Autonomous Agent vs Page Intelligence
   const [activeTabMode, setActiveTabMode] = useState<'chat' | 'agent' | 'insights'>('chat');
@@ -381,23 +383,98 @@ export const AISidebar: React.FC<AISidebarProps> = ({
     ]);
   };
 
+  useEffect(() => {
+    return () => {
+      try {
+        recognitionRef.current?.stop?.();
+      } catch {}
+    };
+  }, []);
+
   const toggleMic = () => {
-    if (!isListening) {
-      setIsListening(true);
-      // Simulated voice capture
-      setTimeout(() => {
-        setInputPrompt('Summarize the top advantages mentioned on this webpage');
+    setMicError(null);
+    if (isListening) {
+      try {
+        recognitionRef.current?.stop?.();
+      } catch {}
+      setIsListening(false);
+      return;
+    }
+
+    const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setMicError('Voice dictation is not supported in this browser runtime.');
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRec();
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+      const basePrompt = inputPrompt.trim();
+
+      recognition.onstart = () => setIsListening(true);
+      recognition.onresult = (event: any) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        const cleaned = transcript.trim();
+        setInputPrompt(basePrompt ? `${basePrompt} ${cleaned}` : cleaned);
+      };
+      recognition.onerror = (event: any) => {
+        setMicError(event?.error === 'not-allowed' ? 'Microphone access denied.' : `Voice error: ${event?.error || 'unknown'}`);
         setIsListening(false);
-      }, 2000);
-    } else {
+      };
+      recognition.onend = () => {
+        setIsListening(false);
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch {
+      setMicError('Unable to initialize microphone dictation.');
       setIsListening(false);
     }
   };
 
-  // Text metrics for Page Intelligence
+  // Real computed text metrics for Page Intelligence
   const pageText = activeTab?.pdfData?.text || activeTab?.extractedText || '';
-  const wordCount = pageText ? pageText.split(/\s+/).filter(Boolean).length : 0;
-  const readingTimeMin = Math.max(1, Math.ceil(wordCount / 200));
+  const textMetrics = React.useMemo(() => {
+    const cleaned = pageText.trim();
+    if (!cleaned) {
+      return { wordCount: 0, readingTimeMin: 0, gradeLabel: 'No content', lexicalDiversity: 0 };
+    }
+    const words = cleaned.split(/\s+/).filter(Boolean);
+    const wordCount = words.length;
+    const readingTimeMin = Math.max(1, Math.ceil(wordCount / 200));
+    const sentences = Math.max(1, cleaned.split(/[.!?]+/).filter((s) => s.trim().length > 0).length);
+
+    const countSyllables = (w: string) => {
+      const s = w.toLowerCase().replace(/[^a-z]/g, '');
+      if (s.length <= 3) return 1;
+      const matches = s.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, '').match(/[aeiouy]{1,2}/g);
+      return Math.max(1, matches ? matches.length : 1);
+    };
+
+    const totalSyllables = words.slice(0, 600).reduce((acc, w) => acc + countSyllables(w), 0);
+    const sampleWordsCount = Math.min(words.length, 600);
+    const avgSyllablesPerWord = sampleWordsCount > 0 ? totalSyllables / sampleWordsCount : 1.5;
+    const fkGrade = Math.max(1, Math.min(18, Math.round(0.39 * (wordCount / sentences) + 11.8 * avgSyllablesPerWord - 15.59)));
+
+    const uniqueTokens = new Set(words.map((w) => w.toLowerCase().replace(/[^a-z0-9]/g, '')).filter(Boolean));
+    const lexicalDiversity = Math.round((uniqueTokens.size / wordCount) * 100);
+
+    return {
+      wordCount,
+      readingTimeMin,
+      gradeLabel: `Grade ${fkGrade} (${fkGrade >= 13 ? 'Technical' : fkGrade >= 9 ? 'Standard' : 'Accessible'})`,
+      lexicalDiversity,
+    };
+  }, [pageText]);
+  const wordCount = textMetrics.wordCount;
+  const readingTimeMin = textMetrics.readingTimeMin;
 
   // Autonomous Agent execution runner
   const handleRunAgent = async (goalToRun?: string) => {
@@ -601,13 +678,12 @@ Execute this mission thoroughly with high analytical rigor. Format your response
         </div>
       </div>
 
-      {/* Active Page Context Pill */}
+      {/* Active Page Context Bar */}
       {activeTab && activeTab.url && activeTab.contentType !== 'newtab' && (
         <div className="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs text-slate-700">
-          <div className="flex items-center gap-2 truncate">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+          <div className="flex items-center gap-1.5 truncate">
             <span className="text-slate-500">Context:</span>
-            <span className="font-semibold text-slate-800 truncate max-w-[210px]" title={activeTab.title}>
+            <span className="font-semibold text-slate-800 truncate max-w-[220px]" title={activeTab.title}>
               {activeTab.title}
             </span>
           </div>
@@ -859,19 +935,25 @@ Execute this mission thoroughly with high analytical rigor. Format your response
             <div className="grid grid-cols-2 gap-2 pt-1">
               <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div className="text-[10px] text-slate-400 uppercase font-semibold">Word Count</div>
-                <div className="text-base font-bold text-slate-800 mt-0.5">{wordCount > 0 ? wordCount.toLocaleString() : '840'} words</div>
+                <div className="text-base font-bold text-slate-800 mt-0.5 tabular-nums">{wordCount.toLocaleString()} words</div>
               </div>
               <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div className="text-[10px] text-slate-400 uppercase font-semibold">Reading Time</div>
-                <div className="text-base font-bold text-slate-800 mt-0.5">~{readingTimeMin} min read</div>
+                <div className="text-base font-bold text-slate-800 mt-0.5 tabular-nums">
+                  {readingTimeMin > 0 ? `~${readingTimeMin} min read` : '0 min'}
+                </div>
               </div>
               <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[10px] text-slate-400 uppercase font-semibold">Complexity</div>
-                <div className="text-base font-bold text-indigo-600 mt-0.5">Grade 11 (Pro)</div>
+                <div className="text-[10px] text-slate-400 uppercase font-semibold">Readability</div>
+                <div className="text-sm font-bold text-indigo-600 mt-0.5 truncate" title={textMetrics.gradeLabel}>
+                  {textMetrics.gradeLabel}
+                </div>
               </div>
               <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[10px] text-slate-400 uppercase font-semibold">Objectivity</div>
-                <div className="text-base font-bold text-emerald-600 mt-0.5">94% Analytical</div>
+                <div className="text-[10px] text-slate-400 uppercase font-semibold">Lexical Density</div>
+                <div className="text-base font-bold text-emerald-600 mt-0.5 tabular-nums">
+                  {textMetrics.lexicalDiversity}% unique
+                </div>
               </div>
             </div>
 
@@ -1096,20 +1178,21 @@ Execute this mission thoroughly with high analytical rigor. Format your response
               />
 
               <div className="flex items-center justify-between px-2.5 pb-2 text-slate-400">
-                <div className="flex items-center gap-1 text-[11px]">
+                <div className="flex items-center gap-1.5 text-[11px] min-w-0">
                   <button
                     type="button"
                     onClick={toggleMic}
-                    className={`p-1.5 rounded-lg transition-colors ${
+                    className={`p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 ${
                       isListening
-                        ? 'bg-rose-50 text-rose-600 border border-rose-200 animate-pulse'
+                        ? 'bg-rose-50 text-rose-600 border border-rose-200'
                         : 'hover:bg-slate-100 text-slate-400 hover:text-slate-700'
                     }`}
-                    title={isListening ? 'Listening...' : 'Voice Input (Simulated)'}
+                    title={isListening ? 'Stop voice dictation' : 'Start voice dictation'}
                   >
                     {isListening ? <Mic className="w-4 h-4 text-rose-600" /> : <MicOff className="w-4 h-4" />}
                   </button>
-                  {isListening && <span className="text-rose-600 font-semibold">Recording voice...</span>}
+                  {isListening && <span className="text-rose-600 font-semibold">Listening...</span>}
+                  {!isListening && micError && <span className="text-rose-600 truncate">{micError}</span>}
                 </div>
 
                 <button

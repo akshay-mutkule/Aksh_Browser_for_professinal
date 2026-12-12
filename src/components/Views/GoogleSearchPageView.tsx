@@ -71,6 +71,7 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
   const [activeTab, setActiveTab] = useState<'all' | 'images' | 'news' | 'videos' | 'maps'>('all');
   const [expandedFaqIndex, setExpandedFaqIndex] = useState<number | null>(0);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedImageUrl, setCopiedImageUrl] = useState(false);
 
   // Search Tools & Filters State
   const [showTools, setShowTools] = useState(false);
@@ -1498,12 +1499,13 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
                 <button
                   onClick={() => {
                     navigator.clipboard.writeText(selectedImage.url);
-                    alert('Image URL copied to clipboard');
+                    setCopiedImageUrl(true);
+                    setTimeout(() => setCopiedImageUrl(false), 1800);
                   }}
                   className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer"
                 >
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copy Link</span>
+                  {copiedImageUrl ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedImageUrl ? 'Copied' : 'Copy Link'}</span>
                 </button>
                 <button
                   onClick={() => {
