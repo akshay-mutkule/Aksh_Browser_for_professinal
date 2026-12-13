@@ -1,40 +1,25 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  Settings,
+  Globe,
   Shield,
   Sparkles,
-  Moon,
-  Sun,
   Search,
   Keyboard,
   Cpu,
   Palette,
-  Layout,
   Volume2,
   ShieldCheck,
-  Zap,
   Download,
   Upload,
-  Trash2,
-  Globe,
-  Sliders,
   HardDrive,
   Check,
-  RotateCcw,
-  Layers,
-  Lock,
-  Wifi,
-  Activity,
-  Code2,
-  BookOpen,
-  HelpCircle,
-  Eye,
-  SlidersHorizontal,
-  Flame,
-  CheckCircle2,
   AlertTriangle,
-  ArrowRight
+  Settings,
+  Compass,
+  Zap,
+  CheckCircle2,
+  X
 } from 'lucide-react';
 import { BrowserSettings } from '../../types';
 
@@ -62,6 +47,29 @@ type SettingsSection =
   | 'shortcuts'
   | 'data';
 
+const SETTINGS_SEARCH_INDEX: Array<{
+  section: SettingsSection;
+  sectionLabel: string;
+  title: string;
+  keywords: string;
+}> = [
+  { section: 'appearance', sectionLabel: 'Appearance', title: 'Color Palette Theme', keywords: 'theme dark light cyber solarized nord oled palette' },
+  { section: 'appearance', sectionLabel: 'Appearance', title: 'Tab Layout Format & Bookmarks Bar', keywords: 'tab vertical horizontal arc compact bookmarks toolbar new tab' },
+  { section: 'appearance', sectionLabel: 'Appearance', title: 'Interface Zoom Level', keywords: 'zoom scale typography font size 80 100 125 150' },
+  { section: 'ai', sectionLabel: 'AI Engine', title: 'Active Gemini Foundation Model', keywords: 'gemini 3.7 flash 2.5 pro model reasoning' },
+  { section: 'ai', sectionLabel: 'AI Engine', title: 'AI Persona & Custom Instructions', keywords: 'persona coder academic executive system prompt instructions' },
+  { section: 'ai', sectionLabel: 'AI Engine', title: 'Summarization, Context Injection & Temperature', keywords: 'summary stream temperature creativity context injection' },
+  { section: 'privacy', sectionLabel: 'Privacy', title: 'Aksh Shield Engine', keywords: 'shield tracker blocker standard aggressive' },
+  { section: 'privacy', sectionLabel: 'Privacy', title: 'Fingerprinting, HTTPS-Only & Cookies', keywords: 'canvas audio fingerprint https third-party cookies webrtc ip leak clear on exit' },
+  { section: 'performance', sectionLabel: 'Performance', title: 'Memory Saver & Tab Sleep Threshold', keywords: 'memory eco ram sleep hibernate timeout' },
+  { section: 'performance', sectionLabel: 'Performance', title: 'Hardware Acceleration & Data Saver', keywords: 'gpu acceleration data saver low bandwidth' },
+  { section: 'network', sectionLabel: 'Networking', title: 'Default Search Provider', keywords: 'search google duckduckgo bing kagi perplexity gemini' },
+  { section: 'network', sectionLabel: 'Networking', title: 'Encrypted DNS (DoH) & User-Agent', keywords: 'dns cloudflare quad9 google doh user agent safari firefox mobile' },
+  { section: 'accessibility', sectionLabel: 'Accessibility', title: 'Narration Rate & Dyslexic Font', keywords: 'speech voice speed dyslexic readability language translation' },
+  { section: 'shortcuts', sectionLabel: 'Shortcuts', title: 'Vim Keybindings & System Hotkeys', keywords: 'vim keyboard shortcut hotkey ctrl cmd' },
+  { section: 'data', sectionLabel: 'Data & Backup', title: 'Storage Diagnostics, JSON Backup & Factory Reset', keywords: 'backup export import restore clear history factory reset storage' },
+];
+
 export const SettingsView: React.FC<SettingsViewProps> = ({
   settings,
   onUpdateSettings,
@@ -79,12 +87,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [importSuccess, setImportSuccess] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
   const [shortcutFilter, setShortcutFilter] = useState('');
 
-  const navItems: { id: SettingsSection; label: string; icon: React.FC<{ className?: string }>; badge?: string }[] = [
+  const navItems: { id: SettingsSection; label: string; icon: React.FC<{ className?: string }>; meta?: string }[] = [
     { id: 'appearance', label: 'Appearance & Themes', icon: Palette },
-    { id: 'ai', label: 'AI Engine & Reasoning', icon: Sparkles, badge: 'Gemini 3.7' },
-    { id: 'privacy', label: 'Privacy & Security Shields', icon: ShieldCheck, badge: 'Protected' },
+    { id: 'ai', label: 'AI Engine & Reasoning', icon: Sparkles, meta: settings.aiModel === 'gemini-2.5-pro' ? 'Pro' : 'Flash' },
+    { id: 'privacy', label: 'Privacy & Security Shields', icon: ShieldCheck, meta: settings.shieldAggressiveness === 'off' ? 'Off' : 'Active' },
     { id: 'performance', label: 'Performance & Power', icon: Cpu },
     { id: 'network', label: 'Search & Networking', icon: Search },
     { id: 'accessibility', label: 'Audio & Accessibility', icon: Volume2 },
@@ -95,21 +104,61 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setImportError(null);
     const reader = new FileReader();
     reader.onload = (ev) => {
       try {
         const parsed = JSON.parse(ev.target?.result as string);
+        if (!parsed || typeof parsed !== 'object') {
+          setImportError('Backup file must contain a valid JSON object.');
+          return;
+        }
         if (onImportAllData) {
           onImportAllData(parsed);
           setImportSuccess(true);
           setTimeout(() => setImportSuccess(false), 3000);
         }
-      } catch (err) {
-        console.error('Failed to parse backup JSON:', err);
+      } catch (err: any) {
+        setImportError(err?.message || 'Failed to parse backup JSON file.');
       }
     };
     reader.readAsText(file);
+    e.target.value = '';
   };
+
+  const activePrivacyChecks = [
+    (settings.shieldAggressiveness || 'standard') !== 'off',
+    settings.fingerprintProtection !== false,
+    settings.httpsOnlyMode !== false,
+    settings.blockThirdPartyCookies !== false,
+    settings.webrtcProtection !== false,
+  ].filter(Boolean).length;
+
+  const localStorageKb = (() => {
+    try {
+      let totalChars = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key) {
+          totalChars += key.length + (localStorage.getItem(key)?.length || 0);
+        }
+      }
+      return Math.max(1, Math.round((totalChars * 2) / 1024));
+    } catch {
+      return 0;
+    }
+  })();
+
+  const searchMatches = searchQuery.trim()
+    ? SETTINGS_SEARCH_INDEX.filter((item) => {
+        const q = searchQuery.toLowerCase();
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.sectionLabel.toLowerCase().includes(q) ||
+          item.keywords.toLowerCase().includes(q)
+        );
+      })
+    : [];
 
   const handleDefaultExport = () => {
     if (onExportAllData) {
@@ -160,13 +209,35 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Settings Left Navigation Sidebar */}
       <div className="w-full md:w-64 shrink-0 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex flex-col">
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
-            <Settings className="w-5 h-5" />
+        <div className="p-4 border-b border-slate-100 space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+              <Settings className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">Browser Settings</h2>
+              <p className="text-[11px] text-slate-500">System Preferences & AI</p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-sm font-bold text-slate-900">Browser Settings</h2>
-            <p className="text-[11px] text-slate-500">System Preferences & AI</p>
+
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search settings..."
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-7 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-500"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                title="Clear search"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -177,7 +248,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveSection(item.id)}
+                onClick={() => {
+                  setActiveSection(item.id);
+                  setSearchQuery('');
+                }}
                 className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   isActive
                     ? 'bg-indigo-50 text-indigo-900 font-bold shadow-2xs border border-indigo-200/60'
@@ -188,13 +262,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <item.icon className={`w-4 h-4 ${isActive ? 'text-indigo-600' : 'text-slate-400'}`} />
                   <span>{item.label}</span>
                 </div>
-                {item.badge && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${
-                      isActive ? 'bg-indigo-200/70 text-indigo-800' : 'bg-slate-100 text-slate-500'
-                    }`}
-                  >
-                    {item.badge}
+                {item.meta && (
+                  <span className={`text-[10px] font-medium ${isActive ? 'text-indigo-700' : 'text-slate-400'}`}>
+                    {item.meta}
                   </span>
                 )}
               </button>
@@ -204,14 +274,49 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         {/* Version Footer */}
         <div className="p-4 border-t border-slate-100 text-[11px] text-slate-400 flex items-center justify-between">
-          <span>Aksh AI Engine v3.7</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" title="Online & Grounded" />
+          <span>Aksh AI Engine</span>
+          <span className="font-mono text-slate-500">{localStorageKb} KB local</span>
         </div>
       </div>
 
       {/* Settings Main Content Area */}
       <div className="flex-1 overflow-y-auto p-6 md:p-10">
         <div className="max-w-3xl mx-auto space-y-8 pb-16">
+          {searchQuery.trim() && (
+            <div className="p-4 rounded-2xl bg-white border border-indigo-200 shadow-xs space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-800">
+                  Matching Settings ({searchMatches.length})
+                </span>
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="text-[11px] text-slate-500 hover:text-slate-800 cursor-pointer"
+                >
+                  Clear filter
+                </button>
+              </div>
+              {searchMatches.length === 0 ? (
+                <p className="text-xs text-slate-500">No settings matched &quot;{searchQuery}&quot;.</p>
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {searchMatches.map((m) => (
+                    <button
+                      key={`${m.section}-${m.title}`}
+                      onClick={() => {
+                        setActiveSection(m.section);
+                        setSearchQuery('');
+                      }}
+                      className="w-full py-2 flex items-center justify-between text-left hover:bg-slate-50 px-2 rounded-lg cursor-pointer transition-colors"
+                    >
+                      <span className="text-xs font-semibold text-slate-800">{m.title}</span>
+                      <span className="text-[11px] text-indigo-600 font-medium">{m.sectionLabel} →</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* ================= APPEARANCE & THEMES ================= */}
           {activeSection === 'appearance' && (
             <motion.div
@@ -237,7 +342,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <h3 className="text-sm font-bold text-slate-900">Color Palette Theme</h3>
                     <p className="text-xs text-slate-500">Select visual styling for chrome, tabs, and navigation</p>
                   </div>
-                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold uppercase">
+                  <span className="text-[11px] font-mono font-semibold text-slate-500 uppercase">
                     {settings.theme}
                   </span>
                 </div>
@@ -430,9 +535,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         }`}
                       >
                         <div className="space-y-1">
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between gap-2">
                             <span className="text-xs font-bold text-slate-900">{m.name}</span>
-                            <span className="px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-bold">
+                            <span className="text-[10px] font-semibold text-indigo-600">
                               {m.badge}
                             </span>
                           </div>
@@ -616,9 +721,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     <h3 className="text-sm font-bold text-slate-900">Aksh Shield Engine</h3>
                     <p className="text-xs text-slate-500">Block telemetry beacons, intrusive banners, and cross-site cookies</p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold flex items-center gap-1">
+                  <span className="text-[11px] font-semibold text-emerald-700 flex items-center gap-1">
                     <Shield className="w-3.5 h-3.5" />
-                    <span>Active Shield</span>
+                    <span>{settings.shieldAggressiveness === 'off' ? 'Disabled' : 'Active Shield'}</span>
                   </span>
                 </div>
 
@@ -719,19 +824,21 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 </div>
               </div>
 
-              {/* Live Shield Metrics Card */}
-              <div className="p-6 rounded-3xl bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-slate-50 border border-emerald-200 grid grid-cols-3 gap-4 text-center">
+              {/* Live Privacy & Storage Posture */}
+              <div className="p-6 rounded-3xl bg-white border border-slate-200 grid grid-cols-3 gap-4 text-center shadow-xs">
                 <div>
-                  <div className="text-2xl font-black text-emerald-800">142</div>
-                  <div className="text-[10px] uppercase font-bold text-slate-500 mt-0.5">Trackers Intercepted</div>
+                  <div className="text-2xl font-black text-emerald-700">{activePrivacyChecks} / 5</div>
+                  <div className="text-[10px] uppercase font-bold text-slate-500 mt-0.5">Protections Enabled</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-black text-emerald-800">3.8 MB</div>
-                  <div className="text-[10px] uppercase font-bold text-slate-500 mt-0.5">Bandwidth Saved</div>
+                  <div className="text-2xl font-black text-slate-900 capitalize">
+                    {settings.dnsProvider || 'System'}
+                  </div>
+                  <div className="text-[10px] uppercase font-bold text-slate-500 mt-0.5">DNS Resolver</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-black text-emerald-800">100%</div>
-                  <div className="text-[10px] uppercase font-bold text-slate-500 mt-0.5">Origin Isolation</div>
+                  <div className="text-2xl font-black text-slate-900">{localStorageKb} KB</div>
+                  <div className="text-[10px] uppercase font-bold text-slate-500 mt-0.5">Local Profile Data</div>
                 </div>
               </div>
             </motion.div>
@@ -858,14 +965,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
                   {[
-                    { id: 'google', label: 'Google Search', icon: '🌐' },
-                    { id: 'duckduckgo', label: 'DuckDuckGo (Privacy)', icon: '🦆' },
-                    { id: 'bing', label: 'Microsoft Bing', icon: '🟦' },
-                    { id: 'ai', label: 'Gemini AI Deep Search', icon: '✨' },
-                    { id: 'kagi', label: 'Kagi Premium Search', icon: '🔍' },
-                    { id: 'perplexity', label: 'Perplexity AI', icon: '🔮' },
+                    { id: 'google', label: 'Google Search', icon: Globe },
+                    { id: 'duckduckgo', label: 'DuckDuckGo (Privacy)', icon: Shield },
+                    { id: 'bing', label: 'Microsoft Bing', icon: Compass },
+                    { id: 'ai', label: 'Gemini AI Deep Search', icon: Sparkles },
+                    { id: 'kagi', label: 'Kagi Premium Search', icon: Search },
+                    { id: 'perplexity', label: 'Perplexity AI', icon: Zap },
                   ].map((engine) => {
                     const isSelected = settings.searchEngine === engine.id;
+                    const EngineIcon = engine.icon;
                     return (
                       <button
                         key={engine.id}
@@ -876,7 +984,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                             : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                         }`}
                       >
-                        <span className="text-base">{engine.icon}</span>
+                        <EngineIcon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-blue-600' : 'text-slate-400'}`} />
                         <span className="text-xs">{engine.label}</span>
                       </button>
                     );
@@ -1160,6 +1268,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         Load a previously exported .json configuration to instantly restore your tabs, notes, and custom settings.
                       </p>
                     </div>
+
+                    {importError && (
+                      <div className="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">
+                        {importError}
+                      </div>
+                    )}
 
                     <label className="w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs">
                       <Upload className="w-3.5 h-3.5 text-emerald-600" />

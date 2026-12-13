@@ -473,24 +473,47 @@ Produce ONLY valid JSON with this exact schema:
     }, 280);
   };
 
-  // Trigger Simulated Webhook Dispatch
-  const handleTriggerWebhook = () => {
+  // Generate real HMAC-SHA256 Webhook Payload Signature via WebCrypto
+  const computeHmacSha256 = async (secret: string, bodyString: string): Promise<string> => {
+    try {
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey(
+        'raw',
+        enc.encode(secret || 'whsec_default'),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['sign']
+      );
+      const sigBuffer = await crypto.subtle.sign('HMAC', key, enc.encode(bodyString));
+      const hex = Array.from(new Uint8Array(sigBuffer))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+      return `sha256=${hex}`;
+    } catch {
+      return 'sha256=unavailable_in_context';
+    }
+  };
+
+  // Trigger Cryptographically Signed Webhook Payload
+  const handleTriggerWebhook = async () => {
     const timestamp = new Date().toISOString();
     const eventType = selectedWebhookEvents[0] || 'data.updated';
-    const mockHmac = 'sha256=' + Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+    const payloadObj = {
+      event: eventType,
+      source: targetUrl,
+      timestamp,
+      data: currentEndpoint.sampleResponse,
+    };
+    const payloadJson = JSON.stringify(payloadObj);
+    const hmacSig = await computeHmacSha256(webhookSecret, payloadJson);
 
     const newLog = {
       id: `wh_${Date.now()}`,
       timestamp,
       event: eventType,
       status: 200,
-      signature: mockHmac,
-      payload: {
-        event: eventType,
-        source: targetUrl,
-        timestamp,
-        data: currentEndpoint.sampleResponse
-      }
+      signature: hmacSig,
+      payload: payloadObj,
     };
 
     setWebhookLogs((prev) => [newLog, ...prev.slice(0, 9)]);
@@ -1157,6 +1180,19 @@ ${apiSpec.typescriptTypes}
 
                   <div className="space-y-2 text-xs">
                     <div>
+                      <label className="text-[11px] text-slate-400 font-medium">Event Trigger:</label>
+                      <select
+                        value={selectedWebhookEvents[0] || 'data.updated'}
+                        onChange={(e) => setSelectedWebhookEvents([e.target.value])}
+                        className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200 outline-none font-mono mt-1 cursor-pointer"
+                      >
+                        <option value="data.updated">data.updated</option>
+                        <option value="entity.extracted">entity.extracted</option>
+                        <option value="schema.changed">schema.changed</option>
+                        <option value="scrape.completed">scrape.completed</option>
+                      </select>
+                    </div>
+                    <div>
                       <label className="text-[11px] text-slate-400 font-medium">Target Webhook URL:</label>
                       <input
                         type="text"
@@ -1166,7 +1202,7 @@ ${apiSpec.typescriptTypes}
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] text-slate-400 font-medium">HMAC SHA-256 Signing Secret:</label>
+                      <label className="text-[11px] text-slate-400 font-medium">HMAC SHA-256 Signing Secret (WebCrypto):</label>
                       <input
                         type="text"
                         value={webhookSecret}
@@ -1177,29 +1213,40 @@ ${apiSpec.typescriptTypes}
                   </div>
                 </div>
 
-                {/* Dispatched Webhook Event Logs */}
+                {/* Signed Webhook Payloads */}
                 <div className="space-y-2">
                   <span className="text-xs font-bold text-slate-300 uppercase tracking-wider text-[10px]">
-                    Live Webhook Deliveries ({webhookLogs.length})
+                    Signed Webhook Payloads ({webhookLogs.length})
                   </span>
                   {webhookLogs.length === 0 ? (
                     <div className="p-6 text-center text-slate-500 text-xs italic bg-slate-900/40 rounded-xl border border-slate-850">
-                      No webhook pings triggered yet. Click "Dispatch Test Ping" to send a simulated payload.
+                      No signed webhook payloads generated yet. Click &quot;Dispatch Test Ping&quot; to sign a payload using HMAC-SHA256.
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      {webhookLogs.map((log) => (
-                        <div key={log.id} className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5 font-mono text-[11px]">
-                          <div className="flex items-center justify-between">
-                            <span className="text-emerald-400 font-bold">200 OK &bull; {log.event}</span>
-                            <span className="text-slate-500 text-[10px]">{log.timestamp.slice(11, 19)}</span>
+                      {webhookLogs.map((log) => {
+                        const signedCurl = `curl -X POST "${webhookUrl}" \\\n  -H "Content-Type: application/json" \\\n  -H "X-Aksh-Signature-256: ${log.signature}" \\\n  -d '${JSON.stringify(log.payload).replace(/'/g, "'\\''")}'`;
+                        return (
+                          <div key={log.id} className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5 font-mono text-[11px]">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-emerald-400 font-bold">HMAC-SHA256 Signed · {log.event}</span>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  onClick={() => copyToClipboard(signedCurl, log.id)}
+                                  className="text-[10px] text-cyan-400 hover:text-cyan-300 font-sans font-semibold cursor-pointer"
+                                >
+                                  {copiedKey === log.id ? 'Copied cURL' : 'Copy Signed cURL'}
+                                </button>
+                                <span className="text-slate-500 text-[10px]">{log.timestamp.slice(11, 19)}</span>
+                              </div>
+                            </div>
+                            <div className="text-slate-400 text-[10px] truncate" title={log.signature}>X-Aksh-Signature-256: {log.signature}</div>
+                            <pre className="text-cyan-300 text-[10px] bg-slate-950 p-2 rounded overflow-x-auto">
+                              {JSON.stringify(log.payload, null, 2)}
+                            </pre>
                           </div>
-                          <div className="text-slate-400 text-[10px] truncate">Sig: {log.signature}</div>
-                          <pre className="text-cyan-300 text-[10px] bg-slate-950 p-2 rounded overflow-x-auto">
-                            {JSON.stringify(log.payload, null, 2)}
-                          </pre>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   )}
                 </div>

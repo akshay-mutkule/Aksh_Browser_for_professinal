@@ -955,7 +955,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         {/* Search Header */}
         <div className="p-3.5 border-b border-slate-200 flex items-center gap-3 bg-slate-50/70">
           <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
-            <Sparkles className="w-4 h-4 animate-pulse" />
+            <Sparkles className="w-4 h-4" />
           </div>
           <input
             ref={inputRef}

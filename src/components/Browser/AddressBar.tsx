@@ -833,9 +833,9 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                   type="button"
                   onClick={onQuickSummarize}
                   className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-all font-sans text-[11px] font-semibold cursor-pointer"
-                  title="✨ Summarize Page with Aksh AI"
+                  title="Summarize Page with Aksh AI"
                 >
-                  <Sparkles className="w-3 h-3 text-blue-600 animate-pulse" />
+                  <Sparkles className="w-3 h-3 text-blue-600" />
                   <span className="hidden sm:inline">Summarize</span>
                 </button>
               )}
@@ -897,9 +897,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                       <div>
                         <div className="flex items-center gap-1.5">
                           <span className="font-bold text-blue-900">Direct to Google Search</span>
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-blue-200/80 text-blue-800 font-semibold">
-                            Not in this Web
-                          </span>
+                          <span className="text-[10px] text-blue-700 font-medium">· Live Web</span>
                         </div>
                         <p className="text-[11px] text-slate-600">
                           &quot;{urlInput.trim()}&quot; is not in local web pages — will search the live web on Google
@@ -923,9 +921,9 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                     className="px-3.5 py-2 bg-emerald-50/90 border-b border-emerald-100 flex items-center justify-between text-xs cursor-pointer hover:bg-emerald-100/70 transition-colors"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
                       <span className="text-emerald-900 font-medium">
-                        Available in this Web: <strong>{res.title}</strong>
+                        Available locally: <strong>{res.title}</strong>
                       </span>
                     </div>
                     <span className="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-emerald-200 text-emerald-700 font-bold">
@@ -1211,13 +1209,11 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                   A
                 </div>
                 <div>
-                  <div className="font-bold text-slate-900 text-[12px] flex items-center gap-1.5 leading-tight">
-                    <span>Aksh AI Browser</span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 font-semibold">v2.4</span>
+                  <div className="font-bold text-slate-900 text-[12px] leading-tight">
+                    Aksh AI Browser
                   </div>
-                  <div className="text-[10px] text-slate-500 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>Gemini 3.7 Flash Engine Active</span>
+                  <div className="text-[10px] text-slate-500">
+                    Gemini 3.7 Flash Engine
                   </div>
                 </div>
               </div>
