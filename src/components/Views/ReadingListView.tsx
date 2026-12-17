@@ -5,14 +5,12 @@ import {
   Circle,
   Clock,
   ExternalLink,
-  Globe,
   Plus,
   Search,
   Trash2,
   Volume2,
   StickyNote,
-  Sparkles,
-  BookMarked
+  Download
 } from 'lucide-react';
 import { ReadingListItem } from '../../types';
 
@@ -40,6 +38,7 @@ export const ReadingListView: React.FC<ReadingListViewProps> = ({
   const [newUrl, setNewUrl] = useState('');
   const [newTitle, setNewTitle] = useState('');
   const [isAdding, setIsAdding] = useState(false);
+  const [addError, setAddError] = useState<string | null>(null);
 
   const filteredItems = items.filter((item) => {
     const matchesFilter =
@@ -52,17 +51,45 @@ export const ReadingListView: React.FC<ReadingListViewProps> = ({
 
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newUrl.trim()) return;
+    const cleanUrl = newUrl.trim();
+    if (!cleanUrl) return;
+    if (items.some((i) => i.url.toLowerCase() === cleanUrl.toLowerCase())) {
+      setAddError('This URL is already in your reading list.');
+      return;
+    }
+    setAddError(null);
     onAddItem(
-      newUrl.trim(),
-      newTitle.trim() || newUrl.replace(/^https?:\/\//, '').split('/')[0]
+      cleanUrl,
+      newTitle.trim() || cleanUrl.replace(/^https?:\/\//, '').split('/')[0]
     );
     setNewUrl('');
     setNewTitle('');
     setIsAdding(false);
   };
 
-  const unreadCount = items.filter((i) => !i.isRead).length;
+  const handleExportMarkdown = () => {
+    if (items.length === 0) return;
+    const lines = [
+      '# Aksh AI Browser — Reading List',
+      `Exported: ${new Date().toLocaleString()}`,
+      '',
+      ...items.map(
+        (i) =>
+          `- [${i.isRead ? 'x' : ' '}] [${i.title}](${i.url}) — *${i.domain}* (${i.readingTimeMinutes} min)`
+      ),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `reading-list-${new Date().toISOString().slice(0, 10)}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const unreadItems = items.filter((i) => !i.isRead);
+  const unreadCount = unreadItems.length;
+  const totalUnreadMinutes = unreadItems.reduce((acc, i) => acc + (i.readingTimeMinutes || 0), 0);
 
   return (
     <div className="h-full overflow-y-auto bg-slate-50 text-slate-900 p-6 md:p-10 select-text">
@@ -74,11 +101,11 @@ export const ReadingListView: React.FC<ReadingListViewProps> = ({
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <h1 className="text-xl font-bold text-slate-900">Reading List & Read Later</h1>
                 {unreadCount > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
-                    {unreadCount} unread
+                  <span className="text-xs font-semibold text-amber-700">
+                    · {unreadCount} unread ({totalUnreadMinutes} min)
                   </span>
                 )}
               </div>
@@ -88,13 +115,28 @@ export const ReadingListView: React.FC<ReadingListViewProps> = ({
             </div>
           </div>
 
-          <button
-            onClick={() => setIsAdding(!isAdding)}
-            className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors cursor-pointer shadow-2xs flex items-center gap-1.5 self-start sm:self-auto"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Article</span>
-          </button>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            {items.length > 0 && (
+              <button
+                onClick={handleExportMarkdown}
+                className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer shadow-2xs flex items-center gap-1.5"
+                title="Export reading list as Markdown"
+              >
+                <Download className="w-3.5 h-3.5 text-amber-600" />
+                <span>Export .md</span>
+              </button>
+            )}
+            <button
+              onClick={() => {
+                setIsAdding(!isAdding);
+                setAddError(null);
+              }}
+              className="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors cursor-pointer shadow-2xs flex items-center gap-1.5"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Article</span>
+            </button>
+          </div>
         </div>
 
         {/* Add Modal/Form */}
@@ -117,12 +159,20 @@ export const ReadingListView: React.FC<ReadingListViewProps> = ({
               <input
                 type="text"
                 value={newUrl}
-                onChange={(e) => setNewUrl(e.target.value)}
+                onChange={(e) => {
+                  setNewUrl(e.target.value);
+                  setAddError(null);
+                }}
                 placeholder="https://example.com/article"
                 required
                 className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
               />
             </div>
+            {addError && (
+              <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5">
+                {addError}
+              </div>
+            )}
             <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"

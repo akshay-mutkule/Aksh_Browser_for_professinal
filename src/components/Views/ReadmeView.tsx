@@ -208,9 +208,9 @@ export const ReadmeView: React.FC<ReadmeViewProps> = ({ onNavigateUrl }) => {
         {/* Animated Background Mesh Grid */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b15_1px,transparent_1px),linear-gradient(to_bottom,#1e293b15_1px,transparent_1px)] bg-[size:24px_24px] opacity-40" />
         
-        {/* Glowing Orbs */}
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none animate-pulse" />
-        <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none animate-pulse" style={{ animationDelay: '1s' }} />
+        {/* Background Mesh */}
+        <div className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative max-w-5xl mx-auto space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -221,8 +221,8 @@ export const ReadmeView: React.FC<ReadmeViewProps> = ({ onNavigateUrl }) => {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-2xl font-black tracking-tight text-white">Aksh AI Browser</h1>
-                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 font-mono text-xs font-bold">
-                    v2.5 Release
+                  <span className="text-blue-300 font-mono text-xs font-semibold">
+                    · Architecture Guide
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 font-medium">

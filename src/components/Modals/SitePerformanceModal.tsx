@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   X,
   Activity,
@@ -22,28 +22,146 @@ interface SitePerformanceModalProps {
   onOpenDevTools?: () => void;
 }
 
+interface TelemetryMetrics {
+  heapUsedMb: string;
+  heapLimitMb: string;
+  ttfbMs: string;
+  domNodes: number;
+  payloadKb: string;
+  fps: number;
+  protocol: string;
+  connectionType: string;
+  storageEntries: number;
+}
+
 export const SitePerformanceModal: React.FC<SitePerformanceModalProps> = ({
   isOpen,
   onClose,
   activeTab,
   onOpenDevTools = () => {},
 }) => {
-  const [ramFreed, setRamFreed] = useState(false);
   const [cacheCleared, setCacheCleared] = useState(false);
-  const [activeMemory, setActiveMemory] = useState('28.4 MB');
+  const [gcTriggered, setGcTriggered] = useState(false);
+  const [metrics, setMetrics] = useState<TelemetryMetrics>({
+    heapUsedMb: '—',
+    heapLimitMb: '—',
+    ttfbMs: '—',
+    domNodes: 0,
+    payloadKb: '0 KB',
+    fps: 60,
+    protocol: 'HTTPS',
+    connectionType: 'Standard',
+    storageEntries: 0,
+  });
+
+  const collectTelemetry = useCallback(() => {
+    if (!activeTab) return;
+
+    const perfAny = performance as any;
+    let heapUsedMb = activeTab.memoryMb ? `${activeTab.memoryMb.toFixed(1)} MB` : 'N/A';
+    let heapLimitMb = 'Isolated Heap';
+    if (perfAny?.memory?.usedJSHeapSize) {
+      heapUsedMb = `${(perfAny.memory.usedJSHeapSize / (1024 * 1024)).toFixed(1)} MB`;
+      heapLimitMb = `${Math.round(perfAny.memory.jsHeapSizeLimit / (1024 * 1024))} MB limit`;
+    }
+
+    let ttfbMs = 'Local';
+    try {
+      const navEntries = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+      if (navEntries.length > 0 && navEntries[0].responseStart > 0) {
+        const val = Math.max(1, Math.round(navEntries[0].responseStart - navEntries[0].requestStart));
+        ttfbMs = `${val} ms`;
+      }
+    } catch {
+      // Ignore unsupported PerformanceNavigationTiming
+    }
+
+    const domNodes = typeof document !== 'undefined' ? document.querySelectorAll('*').length : 0;
+    const textBytes = new Blob([activeTab.extractedText || activeTab.metaDescription || '']).size;
+    const payloadKb =
+      textBytes >= 1024 ? `${(textBytes / 1024).toFixed(1)} KB` : `${textBytes} B`;
+
+    let protocol = 'Internal';
+    if (activeTab.url.startsWith('https://')) protocol = 'HTTPS · TLS';
+    else if (activeTab.url.startsWith('http://')) protocol = 'HTTP (Unencrypted)';
+    else if (activeTab.url.startsWith('aksh://')) protocol = 'Aksh Internal';
+
+    const conn = (navigator as any).connection;
+    const connectionType = conn?.effectiveType
+      ? `${String(conn.effectiveType).toUpperCase()}${conn.downlink ? ` (${conn.downlink} Mbps)` : ''}`
+      : navigator.onLine
+      ? 'Online'
+      : 'Offline';
+
+    let storageEntries = 0;
+    try {
+      storageEntries = localStorage.length + sessionStorage.length;
+    } catch {
+      storageEntries = 0;
+    }
+
+    setMetrics((prev) => ({
+      ...prev,
+      heapUsedMb,
+      heapLimitMb,
+      ttfbMs,
+      domNodes,
+      payloadKb,
+      protocol,
+      connectionType,
+      storageEntries,
+    }));
+  }, [activeTab]);
+
+  // Measure actual rendering frame rate via requestAnimationFrame while open
+  useEffect(() => {
+    if (!isOpen || !activeTab) return;
+    collectTelemetry();
+
+    let frameCount = 0;
+    let startTime = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      frameCount += 1;
+      const elapsed = now - startTime;
+      if (elapsed >= 500) {
+        const measuredFps = Math.min(240, Math.round((frameCount * 1000) / elapsed));
+        setMetrics((prev) => ({ ...prev, fps: measuredFps }));
+        frameCount = 0;
+        startTime = now;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isOpen, activeTab, collectTelemetry]);
 
   if (!isOpen || !activeTab) return null;
 
-  const handleFreeRam = () => {
-    setActiveMemory('14.2 MB');
-    setRamFreed(true);
-    setTimeout(() => setRamFreed(false), 3000);
+  const handleRefreshMetrics = () => {
+    collectTelemetry();
+    setGcTriggered(true);
+    setTimeout(() => setGcTriggered(false), 2000);
   };
 
-  const handleClearCache = () => {
+  const handleClearCache = async () => {
+    try {
+      sessionStorage.clear();
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+    } catch {
+      // Ignore storage access errors in restricted frames
+    }
+    collectTelemetry();
     setCacheCleared(true);
-    setTimeout(() => setCacheCleared(false), 3000);
+    setTimeout(() => setCacheCleared(false), 2500);
   };
+
+  const isSecure = activeTab.url.startsWith('https://') || activeTab.url.startsWith('aksh://');
 
   return (
     <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in duration-200 select-none">
@@ -56,10 +174,10 @@ export const SitePerformanceModal: React.FC<SitePerformanceModalProps> = ({
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900">
-                Site Telemetry & Performance Inspector
+                Site Runtime & Performance Inspector
               </h2>
               <p className="text-[11px] text-slate-500 truncate max-w-xs">
-                Real-time hardware metrics and network performance
+                Measured heap, DOM tree, transport protocol, and frame cadence
               </p>
             </div>
           </div>
@@ -74,16 +192,16 @@ export const SitePerformanceModal: React.FC<SitePerformanceModalProps> = ({
         {/* Content */}
         <div className="p-6 space-y-5">
           {/* Target URL Info */}
-          <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
-            <div className="flex items-center gap-2 truncate">
+          <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
+            <div className="flex items-center gap-2 min-w-0">
               <Globe className="w-4 h-4 text-blue-600 shrink-0" />
-              <div className="truncate">
+              <div className="min-w-0">
                 <div className="font-bold text-slate-900 truncate">{activeTab.title}</div>
                 <div className="text-[10px] text-slate-400 font-mono truncate">{activeTab.url}</div>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">
-              HTTP/3 • TLS 1.3
+            <span className={`text-[11px] font-semibold shrink-0 ${isSecure ? 'text-emerald-700' : 'text-amber-700'}`}>
+              {metrics.protocol}
             </span>
           </div>
 
@@ -92,74 +210,80 @@ export const SitePerformanceModal: React.FC<SitePerformanceModalProps> = ({
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
               <div className="flex items-center gap-1.5 text-slate-500 text-[10px] uppercase font-bold mb-1">
                 <Cpu className="w-3.5 h-3.5 text-blue-500" />
-                <span>Tab Memory</span>
+                <span>JS Heap / Tab</span>
               </div>
-              <div className="text-lg font-bold text-slate-900">{activeMemory}</div>
-              <div className="text-[10px] text-emerald-600 font-semibold">Heap within limits</div>
+              <div className="text-lg font-bold text-slate-900">{metrics.heapUsedMb}</div>
+              <div className="text-[10px] text-slate-500 font-medium">{metrics.heapLimitMb}</div>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
               <div className="flex items-center gap-1.5 text-slate-500 text-[10px] uppercase font-bold mb-1">
                 <Activity className="w-3.5 h-3.5 text-amber-500" />
-                <span>Page Latency</span>
+                <span>App TTFB</span>
               </div>
-              <div className="text-lg font-bold text-slate-900">18 ms</div>
-              <div className="text-[10px] text-slate-500">TTFB: 4.2 ms</div>
+              <div className="text-lg font-bold text-slate-900">{metrics.ttfbMs}</div>
+              <div className="text-[10px] text-slate-500 truncate">{metrics.connectionType}</div>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
               <div className="flex items-center gap-1.5 text-slate-500 text-[10px] uppercase font-bold mb-1">
                 <Shield className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Trackers Blocked</span>
+                <span>Extracted Text</span>
               </div>
-              <div className="text-lg font-bold text-slate-900">14 Intercepted</div>
-              <div className="text-[10px] text-emerald-600 font-semibold">100% telemetry safe</div>
+              <div className="text-lg font-bold text-slate-900">{metrics.payloadKb}</div>
+              <div className="text-[10px] text-slate-500 font-medium">
+                {activeTab.headings?.length || 0} indexed headings
+              </div>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
               <div className="flex items-center gap-1.5 text-slate-500 text-[10px] uppercase font-bold mb-1">
                 <Layers className="w-3.5 h-3.5 text-purple-500" />
-                <span>DOM Elements</span>
+                <span>Live DOM Nodes</span>
               </div>
-              <div className="text-lg font-bold text-slate-900">428 Nodes</div>
-              <div className="text-[10px] text-slate-500">0 Layout Shifts</div>
+              <div className="text-lg font-bold text-slate-900">{metrics.domNodes.toLocaleString()}</div>
+              <div className="text-[10px] text-slate-500">{metrics.storageEntries} storage keys</div>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
               <div className="flex items-center gap-1.5 text-slate-500 text-[10px] uppercase font-bold mb-1">
                 <Lock className="w-3.5 h-3.5 text-blue-500" />
-                <span>Cipher Suite</span>
+                <span>Transport Origin</span>
               </div>
-              <div className="text-xs font-bold text-slate-900 mt-1 font-mono truncate">AES-256-GCM</div>
-              <div className="text-[10px] text-slate-500">ECDSA P-256</div>
+              <div className="text-xs font-bold text-slate-900 mt-1 font-mono truncate">
+                {isSecure ? 'Encrypted Origin' : 'Cleartext / Local'}
+              </div>
+              <div className="text-[10px] text-slate-500">
+                {activeTab.containerId || 'default'} container
+              </div>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
               <div className="flex items-center gap-1.5 text-slate-500 text-[10px] uppercase font-bold mb-1">
                 <Zap className="w-3.5 h-3.5 text-emerald-500" />
-                <span>Frame Rate</span>
+                <span>Measured Frame Rate</span>
               </div>
-              <div className="text-lg font-bold text-slate-900">60 FPS</div>
-              <div className="text-[10px] text-emerald-600 font-semibold">Hardware VSync</div>
+              <div className="text-lg font-bold text-slate-900">{metrics.fps} FPS</div>
+              <div className="text-[10px] text-emerald-700 font-medium">Live rAF sample</div>
             </div>
           </div>
 
-          {/* Quick Optimization Controls */}
+          {/* Quick Controls */}
           <div className="space-y-2 pt-2 border-t border-slate-100">
             <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-              One-Click Performance Boosters
+              Runtime Actions
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button
-                onClick={handleFreeRam}
+                onClick={handleRefreshMetrics}
                 className="p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs flex items-center justify-between transition-colors cursor-pointer shadow-2xs"
               >
                 <div className="flex items-center gap-2">
-                  <Zap className="w-4 h-4 text-amber-500" />
-                  <span>Hibernate Background Tabs</span>
+                  <RefreshCw className="w-4 h-4 text-blue-500" />
+                  <span>Re-Sample Runtime Telemetry</span>
                 </div>
-                {ramFreed && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
+                {gcTriggered && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
               </button>
 
               <button
@@ -168,7 +292,7 @@ export const SitePerformanceModal: React.FC<SitePerformanceModalProps> = ({
               >
                 <div className="flex items-center gap-2">
                   <Trash2 className="w-4 h-4 text-rose-500" />
-                  <span>Purge Site Cache & Temp Data</span>
+                  <span>Clear Session & CacheStorage</span>
                 </div>
                 {cacheCleared && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
               </button>

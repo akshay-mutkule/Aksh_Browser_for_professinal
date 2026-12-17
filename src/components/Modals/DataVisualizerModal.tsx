@@ -92,34 +92,40 @@ Respond ONLY with a valid JSON object in this exact schema:
         setDataPoints(parsed.metrics);
         setInsights(parsed.insights || []);
       } else {
-        // Fallback default metrics derived from article stats
-        const wordCount = pageContent.split(/\s+/).length;
-        const readingTime = Math.max(1, Math.round(wordCount / 220));
-        const density = Math.min(100, Math.round(wordCount / 15));
-        setDataPoints([
-          { label: 'Reading Length', value: wordCount, unit: 'words', category: 'Content', trend: 'up' },
-          { label: 'Estimated Read Time', value: readingTime, unit: 'min', category: 'Time', trend: 'neutral' },
-          { label: 'Information Density', value: density, unit: '%', category: 'Depth', trend: 'up' },
-          { label: 'Flesch Readability', value: 72, unit: 'pts', category: 'Comprehension', trend: 'neutral' },
-          { label: 'AI Citations', value: 8, unit: 'refs', category: 'Authority', trend: 'up' },
-        ]);
-        setInsights([
-          'Content exhibits high factual density with strong conceptual coverage.',
-          'Readability score suggests accessible technical depth suited for professionals.',
-          'Data indicates self-contained source material with actionable citations.',
-        ]);
+        applyDeterministicStats();
       }
     } catch {
-      setDataPoints([
-        { label: 'Primary Factor', value: 84, unit: '%', category: 'Core', trend: 'up' },
-        { label: 'Secondary Factor', value: 62, unit: '%', category: 'Secondary', trend: 'neutral' },
-        { label: 'Efficiency Ratio', value: 91, unit: '%', category: 'System', trend: 'up' },
-        { label: 'Variance Margin', value: 14, unit: '%', category: 'Risk', trend: 'down' },
-      ]);
-      setInsights(['Extracted key quantitative indicators from active document context.']);
+      applyDeterministicStats();
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const applyDeterministicStats = () => {
+    const cleanText = pageContent.trim();
+    const words = cleanText ? cleanText.split(/\s+/).filter(Boolean) : [];
+    const wordCount = words.length;
+    const uniqueWords = new Set(words.map((w) => w.toLowerCase().replace(/[^a-z0-9]/g, ''))).size;
+    const lexicalDiversity = wordCount > 0 ? Math.round((uniqueWords / wordCount) * 100) : 0;
+    const sentences = Math.max(1, (cleanText.match(/[.!?]+/g) || []).length);
+    const avgWordsPerSentence = Math.round(wordCount / sentences);
+    const readingTime = Math.max(1, Math.round(wordCount / 220));
+    const numericTokens = (cleanText.match(/\b\d+(?:\.\d+)?%?\b/g) || []).length;
+
+    setDataPoints([
+      { label: 'Word Count', value: wordCount, unit: 'words', category: 'Volume', trend: wordCount > 300 ? 'up' : 'neutral' },
+      { label: 'Lexical Diversity', value: lexicalDiversity, unit: '%', category: 'Vocabulary', trend: lexicalDiversity > 45 ? 'up' : 'neutral' },
+      { label: 'Avg Sentence Length', value: avgWordsPerSentence, unit: 'words', category: 'Structure', trend: avgWordsPerSentence > 25 ? 'down' : 'neutral' },
+      { label: 'Estimated Read Time', value: readingTime, unit: 'min', category: 'Time', trend: 'neutral' },
+      { label: 'Numeric Data Points', value: numericTokens, unit: 'tokens', category: 'Density', trend: numericTokens > 5 ? 'up' : 'neutral' },
+    ]);
+    setInsights([
+      `Computed directly from ${wordCount.toLocaleString()} words across ${sentences} detected sentences.`,
+      `Vocabulary uniqueness ratio is ${lexicalDiversity}% (${uniqueWords.toLocaleString()} distinct terms).`,
+      numericTokens > 0
+        ? `Detected ${numericTokens} quantitative tokens embedded in source text.`
+        : 'Narrative prose with minimal inline numeric tokens detected.',
+    ]);
   };
 
   useEffect(() => {
@@ -182,8 +188,8 @@ Respond ONLY with a valid JSON object in this exact schema:
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-slate-900">AI Data Transformer</h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
-                  Dynamic Charts
+                <span className="text-[11px] font-mono text-emerald-700 font-semibold">
+                  · Dynamic Charts
                 </span>
               </div>
               <p className="text-xs text-slate-500 truncate max-w-sm sm:max-w-md">{pageTitle}</p>
@@ -416,12 +422,12 @@ Respond ONLY with a valid JSON object in this exact schema:
                             {item.category || 'Metric'}
                           </span>
                           {item.trend === 'up' ? (
-                            <span className="flex items-center text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-full">
+                            <span className="flex items-center text-[10px] font-semibold text-emerald-700">
                               <ArrowUpRight className="w-3 h-3" />
                               High
                             </span>
                           ) : item.trend === 'down' ? (
-                            <span className="flex items-center text-[10px] font-semibold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-full">
+                            <span className="flex items-center text-[10px] font-semibold text-rose-700">
                               <ArrowDownRight className="w-3 h-3" />
                               Low
                             </span>
@@ -465,12 +471,12 @@ Respond ONLY with a valid JSON object in this exact schema:
                           <td className="p-3 text-slate-600">{item.category || 'General'}</td>
                           <td className="p-3">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                              className={`text-[11px] font-semibold ${
                                 item.trend === 'up'
-                                  ? 'bg-emerald-50 text-emerald-700'
+                                  ? 'text-emerald-700'
                                   : item.trend === 'down'
-                                  ? 'bg-rose-50 text-rose-700'
-                                  : 'bg-slate-100 text-slate-600'
+                                  ? 'text-rose-700'
+                                  : 'text-slate-600'
                               }`}
                             >
                               {item.trend === 'up' ? 'Above Mean' : item.trend === 'down' ? 'Below Mean' : 'Baseline'}

@@ -1446,7 +1446,7 @@ Format cleanly with Markdown headers and bullet points.`;
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white px-4 py-2 border-b border-indigo-900/60 flex items-center justify-between flex-wrap gap-2 text-xs shadow-inner shrink-0 z-10 select-none">
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 font-bold text-indigo-300">
-            <BrainCircuit className="w-4 h-4 text-cyan-400 animate-pulse" />
+            <BrainCircuit className="w-4 h-4 text-cyan-400" />
             <span className="text-slate-100 font-semibold tracking-wide">Cognitive Lens:</span>
           </div>
           <div className="flex items-center gap-1 bg-white/10 p-0.5 rounded-xl border border-white/10">
@@ -1469,7 +1469,7 @@ Format cleanly with Markdown headers and bullet points.`;
               }`}
               title="Explain Like I'm 5 (Plain English & Metaphors)"
             >
-              <span>👶 ELI5</span>
+              <span>ELI5</span>
             </button>
             <button
               onClick={() => handleSelectLens('executive')}
@@ -1480,7 +1480,7 @@ Format cleanly with Markdown headers and bullet points.`;
               }`}
               title="Executive Briefing (Strategic takeaways, risks & metrics)"
             >
-              <span>💼 Executive</span>
+              <span>Executive</span>
             </button>
             <button
               onClick={() => handleSelectLens('architect')}
@@ -1491,7 +1491,7 @@ Format cleanly with Markdown headers and bullet points.`;
               }`}
               title="Senior Systems Architect (Deep technical architecture & tradeoffs)"
             >
-              <span>🔬 Architect</span>
+              <span>Architect</span>
             </button>
             <button
               onClick={() => handleSelectLens('critique')}
@@ -1502,14 +1502,14 @@ Format cleanly with Markdown headers and bullet points.`;
               }`}
               title="Critical & Adversarial Audit (Missing facts & counter-points)"
             >
-              <span>⚖️ Critique</span>
+              <span>Critique</span>
             </button>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           {isLensLoading && (
-            <span className="flex items-center gap-1.5 text-[11px] text-cyan-300 font-mono animate-pulse">
+            <span className="flex items-center gap-1.5 text-[11px] text-cyan-300 font-mono">
               <Loader2 className="w-3 h-3 animate-spin text-cyan-400" />
               Synthesizing perspective with Gemini 3.7...
             </span>
@@ -2071,7 +2071,7 @@ Format cleanly with Markdown headers and bullet points.`;
                     <div className="space-y-3 p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200 shadow-2xs">
                       <div className="flex items-center justify-between pb-2 border-b border-indigo-200 text-xs font-bold text-indigo-900">
                         <div className="flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
+                          <span className="w-2 h-2 rounded-full bg-indigo-500" />
                           <span>Neural Translation ({currentLanguage})</span>
                         </div>
                         <span className="text-[10px] font-mono text-indigo-600 font-semibold">Gemini AI</span>
@@ -2420,7 +2420,6 @@ Format cleanly with Markdown headers and bullet points.`;
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-xs tracking-wide">Live In-Page Copilot</span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 </div>
                 <span className="text-[10px] text-purple-200/80">Gemini 3.7 Flash &bull; Grounded on active DOM</span>
               </div>
