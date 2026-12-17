@@ -1349,6 +1349,10 @@ export function App() {
             onOpenCrossTabSynthesis={() => setIsSynthesisModalOpen(true)}
             onOpenCrossExaminer={() => setIsCrossExaminerOpen(true)}
             onToggleZenMode={() => setIsZenMode((prev) => !prev)}
+            currentTheme={settings.theme}
+            onChangeTheme={(theme) => handleUpdateSettings({ theme })}
+            openTabsCount={tabs.length}
+            onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
           />
         )}
 
@@ -1743,8 +1747,8 @@ export function App() {
       {/* Zen Focus Mode Floating Escape Handle */}
       {isZenMode && (
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-950/90 border border-slate-700/80 shadow-2xl backdrop-blur-md text-slate-200 select-none animate-fadeIn">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-xs font-semibold tracking-wide">Zen Hyper-Focus Mode</span>
+          <span className="w-2 h-2 rounded-full bg-emerald-400" />
+          <span className="text-xs font-semibold tracking-wide">Zen Focus Mode</span>
           <span className="text-[11px] font-mono text-slate-400">Alt+Z or Esc</span>
           <button
             onClick={() => setIsZenMode(false)}
@@ -1886,7 +1890,7 @@ export function App() {
       )}
 
       {/* 4. Main Body: (Optional Vertical TabBar) + Active Tab Viewport + Split-Screen + AI Sidebar */}
-      <div className="flex-1 flex overflow-hidden relative bg-white">
+      <div className="flex-1 flex overflow-hidden relative bg-[var(--aksh-bg)]">
         {/* Arc-Style Vertical Tab Bar */}
         {!isZenMode && tabLayout === 'vertical' && (
           <VerticalTabBar
@@ -1913,7 +1917,7 @@ export function App() {
         )}
 
         {/* Content Viewport */}
-        <main className="flex-1 h-full overflow-hidden relative bg-white pb-14 md:pb-0">
+        <main className="flex-1 h-full overflow-hidden relative bg-[var(--aksh-bg)] pb-14 md:pb-0">
           {/* Find In Page Floating Bar */}
           <FindInPageBar
             isOpen={isFindInPageOpen}
@@ -1935,24 +1939,26 @@ export function App() {
             onToggleCaseSensitive={() => setFindCaseSensitive((prev) => !prev)}
           />
 
-          {/* Neural Island HUD (Dynamic Intelligence Capsule) */}
-          <div className="pt-2 pb-1">
-            <NeuralIslandHUD
-              activeTab={activeTab}
-              isOpen={isNeuralIslandOpen}
-              onToggleOpen={() => setIsNeuralIslandOpen((prev) => !prev)}
-              onNavigateUrl={(url) => navigateTab(activeTabId, url)}
-              onTriggerAiSummary={() => setIsAiSidebarOpen(true)}
-              onTriggerSpeech={handleTriggerSpeech}
-              onOpenDataExtractor={() => setIsDataExtractorOpen(true)}
-              onOpenInternalView={(view) => navigateTab(activeTabId, `aksh://${view}`)}
-              isAmbientPlaying={ambientState.isPlaying}
-              onToggleVoiceHud={() => setIsVoiceHudOpen((prev) => !prev)}
-              onToggleOmniTerminal={() => setIsOmniTerminalOpen((prev) => !prev)}
-              onOpenCrossTabSynthesis={() => setIsSynthesisModalOpen(true)}
-              onOpenTimeMachine={() => setIsGlobalTimeMachineOpen(true)}
-            />
-          </div>
+          {/* Neural Island HUD (Shown on web/pdf pages or when explicitly toggled open) */}
+          {(isNeuralIslandOpen || activeTab?.contentType === 'web' || activeTab?.contentType === 'pdf') && (
+            <div className="pt-2 pb-1">
+              <NeuralIslandHUD
+                activeTab={activeTab}
+                isOpen={isNeuralIslandOpen}
+                onToggleOpen={() => setIsNeuralIslandOpen((prev) => !prev)}
+                onNavigateUrl={(url) => navigateTab(activeTabId, url)}
+                onTriggerAiSummary={() => setIsAiSidebarOpen(true)}
+                onTriggerSpeech={handleTriggerSpeech}
+                onOpenDataExtractor={() => setIsDataExtractorOpen(true)}
+                onOpenInternalView={(view) => navigateTab(activeTabId, `aksh://${view}`)}
+                isAmbientPlaying={ambientState.isPlaying}
+                onToggleVoiceHud={() => setIsVoiceHudOpen((prev) => !prev)}
+                onToggleOmniTerminal={() => setIsOmniTerminalOpen((prev) => !prev)}
+                onOpenCrossTabSynthesis={() => setIsSynthesisModalOpen(true)}
+                onOpenTimeMachine={() => setIsGlobalTimeMachineOpen(true)}
+              />
+            </div>
+          )}
 
           {splitScreen.enabled ? (
             <SplitScreenContainer

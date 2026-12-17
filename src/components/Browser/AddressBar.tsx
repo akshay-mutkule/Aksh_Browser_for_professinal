@@ -620,7 +620,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
   const isInternal = Boolean(activeTab?.url.startsWith('aksh://') || activeTab?.url.startsWith('nexus://'));
 
   return (
-    <div className="h-11 bg-white border-b border-slate-200 px-3 flex items-center gap-2 relative z-10 select-none">
+    <div className="h-11 bg-[var(--aksh-chrome)] border-b border-[var(--aksh-border)] px-3 flex items-center gap-2 relative z-10 select-none text-[var(--aksh-text)] transition-colors">
       {/* Navigation Buttons */}
       <div className="flex items-center gap-1">
         {onToggleTabLayout && (
@@ -628,19 +628,19 @@ export const AddressBar: React.FC<AddressBarProps> = ({
             onClick={onToggleTabLayout}
             className={`p-1.5 rounded-lg transition-colors cursor-pointer hidden md:flex ${
               tabLayout === 'vertical'
-                ? 'bg-blue-100 text-blue-700'
-                : 'text-slate-600 hover:bg-slate-100'
+                ? 'bg-blue-500/15 text-blue-500'
+                : 'text-[var(--aksh-muted)] hover:bg-[var(--aksh-surface-hover)] hover:text-[var(--aksh-text)]'
             }`}
             title={tabLayout === 'vertical' ? 'Switch to Horizontal Tabs' : 'Switch to Arc-Style Vertical Tabs'}
           >
-            {tabLayout === 'vertical' ? <PanelLeft className="w-4 h-4 text-blue-600" /> : <PanelLeftClose className="w-4 h-4" />}
+            {tabLayout === 'vertical' ? <PanelLeft className="w-4 h-4 text-blue-500" /> : <PanelLeftClose className="w-4 h-4" />}
           </button>
         )}
 
         <button
           onClick={onGoBack}
           disabled={!activeTab?.canGoBack}
-          className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-[var(--aksh-muted)] hover:bg-[var(--aksh-surface-hover)] hover:text-[var(--aksh-text)] disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
           title="Back (Alt+Left Arrow)"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -648,14 +648,14 @@ export const AddressBar: React.FC<AddressBarProps> = ({
         <button
           onClick={onGoForward}
           disabled={!activeTab?.canGoForward}
-          className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-[var(--aksh-muted)] hover:bg-[var(--aksh-surface-hover)] hover:text-[var(--aksh-text)] disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
           title="Forward (Alt+Right Arrow)"
         >
           <ArrowRight className="w-4 h-4" />
         </button>
         <button
           onClick={onReload}
-          className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-[var(--aksh-muted)] hover:bg-[var(--aksh-surface-hover)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer"
           title={activeTab?.isLoading ? 'Stop loading' : 'Reload page (Ctrl+R)'}
         >
           {activeTab?.isLoading ? (
@@ -666,7 +666,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
         </button>
         <button
           onClick={onGoHome}
-          className="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-[var(--aksh-muted)] hover:bg-[var(--aksh-surface-hover)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer"
           title="Home (New Tab)"
         >
           <Home className="w-4 h-4" />
@@ -679,8 +679,8 @@ export const AddressBar: React.FC<AddressBarProps> = ({
           <div
             className={`flex items-center gap-2 h-8 px-3 rounded-xl border text-xs transition-all ${
               isFocused
-                ? 'bg-white border-blue-500 ring-2 ring-blue-500/20 text-slate-900 shadow-sm'
-                : 'bg-slate-50 border-slate-200 hover:border-slate-300 text-slate-800'
+                ? 'bg-[var(--aksh-surface)] border-blue-500 ring-2 ring-blue-500/20 text-[var(--aksh-text)] shadow-sm'
+                : 'bg-[var(--aksh-surface)] border-[var(--aksh-border)] hover:border-blue-500/40 text-[var(--aksh-text)]'
             }`}
           >
             {/* Security Indicator & Popover Trigger */}
@@ -688,11 +688,11 @@ export const AddressBar: React.FC<AddressBarProps> = ({
               <button
                 type="button"
                 onClick={() => setShowSecurityShield(!showSecurityShield)}
-                className="flex items-center text-slate-400 hover:text-slate-700 transition-colors cursor-pointer shrink-0"
+                className="flex items-center text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer shrink-0"
                 title="View Privacy & Security Shield (TLS, Trackers, RAM)"
               >
                 {isInternal ? (
-                  <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-blue-500" />
                 ) : isSecure ? (
                   <Lock className="w-3.5 h-3.5 text-emerald-600" />
                 ) : (
@@ -737,20 +737,20 @@ export const AddressBar: React.FC<AddressBarProps> = ({
               }}
               onBlur={() => setTimeout(() => setIsFocused(false), 200)}
               placeholder="Search Google, ask Gemini (!ai), or type URL..."
-              className="flex-1 bg-transparent focus:outline-none text-slate-900 placeholder-slate-400 font-mono text-xs"
+              className="flex-1 bg-transparent focus:outline-none text-[var(--aksh-text)] placeholder-[var(--aksh-muted)] font-mono text-xs"
             />
 
             {/* Live Search Availability Indicator */}
             {isFocused && urlInput.trim().length > 1 && (() => {
               const res = resolveSearchOrUrl(urlInput.trim(), { bookmarks, history });
               return res.isAvailableInWeb ? (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/60 hidden sm:inline-flex items-center gap-1 shrink-0">
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium text-emerald-500 bg-emerald-500/10 border border-emerald-500/25 hidden sm:inline-flex items-center gap-1 shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   <span>In Web</span>
                 </span>
               ) : (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium text-blue-700 bg-blue-50 border border-blue-200/60 hidden sm:inline-flex items-center gap-1 shrink-0">
-                  <span className="text-[#4285F4] font-bold">G</span>
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium text-blue-500 bg-blue-500/10 border border-blue-500/25 hidden sm:inline-flex items-center gap-1 shrink-0">
+                  <span className="font-bold">G</span>
                   <span>Google</span>
                 </span>
               );
@@ -764,22 +764,22 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                 onClick={handleToggleVoice}
                 className={`p-1 rounded-md transition-colors cursor-pointer ${
                   isListeningVoice
-                    ? 'bg-rose-100 text-rose-600 animate-pulse ring-1 ring-rose-400'
-                    : 'text-slate-400 hover:text-indigo-600 hover:bg-slate-200/80'
+                    ? 'bg-rose-500/15 text-rose-500 ring-1 ring-rose-500/40'
+                    : 'text-[var(--aksh-muted)] hover:text-indigo-500 hover:bg-[var(--aksh-surface-hover)]'
                 }`}
                 title={isListeningVoice ? 'Listening... click to stop' : 'Voice Search & Dictation (Speech-to-Text)'}
               >
-                {isListeningVoice ? <MicOff className="w-3.5 h-3.5 text-rose-600" /> : <Mic className="w-3.5 h-3.5" />}
+                {isListeningVoice ? <MicOff className="w-3.5 h-3.5 text-rose-500" /> : <Mic className="w-3.5 h-3.5" />}
               </button>
 
               {/* Command Palette Trigger */}
               <button
                 type="button"
                 onClick={onOpenCommandPalette}
-                className="hidden md:flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 border border-slate-200 text-[10px] font-mono transition-colors cursor-pointer"
+                className="hidden md:flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[var(--aksh-chrome)] hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] border border-[var(--aksh-border)] text-[10px] font-mono transition-colors cursor-pointer"
                 title="Command Palette (Ctrl+K or ⌘+K)"
               >
-                <Command className="w-3 h-3 text-slate-500" />
+                <Command className="w-3 h-3" />
                 <span>K</span>
               </button>
 
@@ -788,11 +788,11 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyUrl}
-                  className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-200/80 transition-colors cursor-pointer"
+                  className="p-1 rounded-md text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] hover:bg-[var(--aksh-surface-hover)] transition-colors cursor-pointer"
                   title={copiedUrl ? 'URL Copied!' : 'Copy URL to clipboard'}
                 >
                   {copiedUrl ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <Check className="w-3.5 h-3.5 text-emerald-500" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
@@ -804,7 +804,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                 <button
                   type="button"
                   onClick={onOpenFindInPage}
-                  className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-200/80 transition-colors cursor-pointer"
+                  className="p-1 rounded-md text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] hover:bg-[var(--aksh-surface-hover)] transition-colors cursor-pointer"
                   title="Find in page (Ctrl+F)"
                 >
                   <Search className="w-3.5 h-3.5" />
@@ -818,8 +818,8 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                   onClick={onToggleReaderMode}
                   className={`p-1 rounded-md transition-colors cursor-pointer ${
                     activeTab.isReaderMode
-                      ? 'bg-blue-100 text-blue-700 border border-blue-300'
-                      : 'hover:bg-slate-200/80 text-slate-500 hover:text-slate-800'
+                      ? 'bg-blue-500/15 text-blue-500 border border-blue-500/30'
+                      : 'hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)]'
                   }`}
                   title="Toggle Distraction-Free Reader Mode"
                 >
@@ -832,10 +832,10 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                 <button
                   type="button"
                   onClick={onQuickSummarize}
-                  className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-all font-sans text-[11px] font-semibold cursor-pointer"
+                  className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-500 border border-blue-500/25 transition-all font-sans text-[11px] font-semibold cursor-pointer"
                   title="Summarize Page with Aksh AI"
                 >
-                  <Sparkles className="w-3 h-3 text-blue-600" />
+                  <Sparkles className="w-3 h-3" />
                   <span className="hidden sm:inline">Summarize</span>
                 </button>
               )}
@@ -847,8 +847,8 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                   onClick={onToggleReadingList}
                   className={`p-1 rounded-md transition-colors cursor-pointer ${
                     isInReadingList
-                      ? 'text-amber-600 bg-amber-50 hover:bg-amber-100'
-                      : 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/80'
+                      ? 'text-amber-500 bg-amber-500/15 hover:bg-amber-500/25'
+                      : 'text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] hover:bg-[var(--aksh-surface-hover)]'
                   }`}
                   title={isInReadingList ? 'Remove from Reading List' : 'Save to Reading List (Read Later)'}
                 >
@@ -862,8 +862,8 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                 onClick={onToggleBookmark}
                 className={`p-1 rounded-md transition-colors cursor-pointer ${
                   isBookmarked
-                    ? 'text-amber-500 hover:text-amber-600'
-                    : 'text-slate-400 hover:text-slate-700 hover:bg-slate-200/80'
+                    ? 'text-amber-500 hover:text-amber-400'
+                    : 'text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] hover:bg-[var(--aksh-surface-hover)]'
                 }`}
                 title={isBookmarked ? 'Remove bookmark' : 'Bookmark this tab'}
               >
@@ -1001,10 +1001,10 @@ export const AddressBar: React.FC<AddressBarProps> = ({
         {onOpenDataExtractor && (
           <button
             onClick={onOpenDataExtractor}
-            className="p-1.5 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--aksh-muted)] hover:text-emerald-500 hover:bg-[var(--aksh-surface-hover)] transition-colors cursor-pointer"
             title="AI Web Scraper & Structured Table Extractor"
           >
-            <Database className="w-4 h-4 text-emerald-600" />
+            <Database className="w-4 h-4 text-emerald-500" />
           </button>
         )}
 
@@ -1012,10 +1012,10 @@ export const AddressBar: React.FC<AddressBarProps> = ({
         {onOpenSessionStash && (
           <button
             onClick={onOpenSessionStash}
-            className="p-1.5 rounded-lg text-slate-600 hover:text-amber-700 hover:bg-amber-50 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--aksh-muted)] hover:text-amber-500 hover:bg-[var(--aksh-surface-hover)] transition-colors cursor-pointer"
             title="Session Stash & Tab Snapshots (Save / Restore Workspaces)"
           >
-            <Archive className="w-4 h-4 text-amber-600" />
+            <Archive className="w-4 h-4 text-amber-500" />
           </button>
         )}
 
@@ -1025,12 +1025,12 @@ export const AddressBar: React.FC<AddressBarProps> = ({
             onClick={onToggleAmbientSound}
             className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
               isAmbientPlaying
-                ? 'bg-indigo-100 text-indigo-700 border border-indigo-300 shadow-2xs'
-                : 'text-slate-600 hover:text-indigo-600 hover:bg-slate-100'
+                ? 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/30 shadow-2xs'
+                : 'text-[var(--aksh-muted)] hover:text-indigo-500 hover:bg-[var(--aksh-surface-hover)]'
             }`}
             title="Procedural Focus Soundscapes (Rain, Ocean Waves, Brown Noise, 432Hz)"
           >
-            <Headphones className={`w-4 h-4 ${isAmbientPlaying ? 'animate-pulse text-indigo-600' : ''}`} />
+            <Headphones className={`w-4 h-4 ${isAmbientPlaying ? 'text-indigo-500' : ''}`} />
           </button>
         )}
 
@@ -1038,10 +1038,10 @@ export const AddressBar: React.FC<AddressBarProps> = ({
         {onOpenSnapshot && (
           <button
             onClick={onOpenSnapshot}
-            className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] hover:bg-[var(--aksh-surface-hover)] transition-colors cursor-pointer"
             title="Capture Page Snapshot & Gemini Vision Analysis"
           >
-            <Camera className="w-4 h-4 text-slate-600 hover:text-emerald-600" />
+            <Camera className="w-4 h-4 hover:text-emerald-500" />
           </button>
         )}
 
@@ -1049,10 +1049,10 @@ export const AddressBar: React.FC<AddressBarProps> = ({
         {onOpenPerformance && (
           <button
             onClick={onOpenPerformance}
-            className="p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] hover:bg-[var(--aksh-surface-hover)] transition-colors cursor-pointer"
             title="Site Telemetry & Performance HUD (RAM, Latency, HTTP/3)"
           >
-            <Activity className="w-4 h-4 text-slate-600 hover:text-amber-600" />
+            <Activity className="w-4 h-4 hover:text-amber-500" />
           </button>
         )}
 
@@ -1060,10 +1060,10 @@ export const AddressBar: React.FC<AddressBarProps> = ({
         {onOpenResponsiveMode && (
           <button
             onClick={onOpenResponsiveMode}
-            className="p-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--aksh-muted)] hover:text-indigo-500 hover:bg-[var(--aksh-surface-hover)] transition-colors cursor-pointer"
             title="Responsive Device Viewport Emulator (iPhone 15, Pixel 8, iPad, Desktop)"
           >
-            <Smartphone className="w-4 h-4 text-indigo-600" />
+            <Smartphone className="w-4 h-4 text-indigo-500" />
           </button>
         )}
 
@@ -1072,7 +1072,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
           <button
             onClick={() => setShowExtensions(!showExtensions)}
             className={`p-1.5 rounded-lg transition-colors cursor-pointer relative ${
-              showExtensions ? 'bg-indigo-100 text-indigo-700' : 'text-slate-600 hover:text-indigo-600 hover:bg-slate-100'
+              showExtensions ? 'bg-indigo-500/15 text-indigo-500' : 'text-[var(--aksh-muted)] hover:text-indigo-500 hover:bg-[var(--aksh-surface-hover)]'
             }`}
             title="Extensions & Add-on Hub"
           >
@@ -1096,18 +1096,18 @@ export const AddressBar: React.FC<AddressBarProps> = ({
           />
         </div>
 
-        {/* Aksh Neural Island Capsule HUD Toggle */}
+        {/* Aksh Neural Island HUD Toggle */}
         {onToggleNeuralIsland && (
           <button
             onClick={onToggleNeuralIsland}
             className={`p-1.5 rounded-lg transition-all cursor-pointer ${
               isNeuralIslandOpen
-                ? 'bg-cyan-100 text-cyan-800 border border-cyan-300 shadow-2xs'
-                : 'text-slate-600 hover:text-cyan-700 hover:bg-slate-100'
+                ? 'bg-cyan-500/15 text-cyan-500 border border-cyan-500/30 shadow-2xs'
+                : 'text-[var(--aksh-muted)] hover:text-cyan-500 hover:bg-[var(--aksh-surface-hover)]'
             }`}
             title="Aksh Neural Island Cockpit (Ctrl+I)"
           >
-            <BrainCircuit className="w-4 h-4 text-cyan-600" />
+            <BrainCircuit className="w-4 h-4 text-cyan-500" />
           </button>
         )}
 
@@ -1116,8 +1116,8 @@ export const AddressBar: React.FC<AddressBarProps> = ({
           onClick={onToggleSplitScreen}
           className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
             isSplitScreen
-              ? 'bg-purple-100 text-purple-700 border border-purple-300'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-purple-500/15 text-purple-500 border border-purple-500/30'
+              : 'text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] hover:bg-[var(--aksh-surface-hover)]'
           }`}
           title="Split-Screen View (Side-by-Side Dual Pane)"
         >
@@ -1129,12 +1129,12 @@ export const AddressBar: React.FC<AddressBarProps> = ({
           onClick={onTriggerSpeech}
           className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
             isSpeaking
-              ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+              ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+              : 'text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] hover:bg-[var(--aksh-surface-hover)]'
           }`}
           title="Read Aloud Webpage & AI Audio Podcast"
         >
-          <Volume2 className={`w-4 h-4 ${isSpeaking ? 'animate-pulse' : ''}`} />
+          <Volume2 className={`w-4 h-4 ${isSpeaking ? 'text-emerald-500' : ''}`} />
         </button>
 
         {/* Vim Keyboard Omnipresence Mode */}
@@ -1143,12 +1143,12 @@ export const AddressBar: React.FC<AddressBarProps> = ({
             onClick={onToggleVimMode}
             className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold font-mono transition-all cursor-pointer ${
               isVimMode
-                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
+                ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shadow-2xs'
+                : 'text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] hover:bg-[var(--aksh-surface-hover)] border border-transparent'
             }`}
             title="Vim Navigation Mode (Press 'f' for Link Hints, 'j/k' to scroll, 'x' close tab)"
           >
-            <Keyboard className="w-3.5 h-3.5 text-emerald-600" />
+            <Keyboard className="w-3.5 h-3.5 text-emerald-500" />
             <span className="hidden sm:inline">VIM</span>
           </button>
         )}
@@ -1157,7 +1157,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
         {onOpenTour && (
           <button
             onClick={onOpenTour}
-            className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer border border-blue-200 shadow-2xs"
+            className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold text-blue-500 hover:bg-blue-500/10 transition-colors cursor-pointer border border-blue-500/25 shadow-2xs"
             title="Interactive Feature Guide & Tour"
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -1169,7 +1169,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
         {onToggleVoiceHud && (
           <button
             onClick={onToggleVoiceHud}
-            className="p-1.5 rounded-lg text-slate-600 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--aksh-muted)] hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
             title="Hands-Free Voice Co-Pilot (Alt+V)"
           >
             <Mic className="w-4 h-4 text-rose-500" />
@@ -1180,10 +1180,10 @@ export const AddressBar: React.FC<AddressBarProps> = ({
         {onToggleOmniTerminal && (
           <button
             onClick={onToggleOmniTerminal}
-            className="p-1.5 rounded-lg text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--aksh-muted)] hover:text-emerald-500 hover:bg-emerald-500/10 transition-colors cursor-pointer"
             title="Omni Terminal Shell (~)"
           >
-            <Terminal className="w-4 h-4 text-emerald-600" />
+            <Terminal className="w-4 h-4 text-emerald-500" />
           </button>
         )}
       </div>
@@ -1193,7 +1193,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
         <button
           onClick={() => setShowMenu(!showMenu)}
           className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-            showMenu ? 'bg-slate-200 text-slate-900' : 'text-slate-600 hover:bg-slate-100'
+            showMenu ? 'bg-[var(--aksh-surface-hover)] text-[var(--aksh-text)]' : 'text-[var(--aksh-muted)] hover:bg-[var(--aksh-surface-hover)] hover:text-[var(--aksh-text)]'
           }`}
           title="Main Menu"
         >
@@ -1326,6 +1326,9 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                       {[
                         { id: 'light', label: 'Light', icon: Sun },
                         { id: 'dark', label: 'Dark', icon: Moon },
+                        { id: 'nord', label: 'Nord', icon: Globe },
+                        { id: 'solarized', label: 'Solarized', icon: Sun },
+                        { id: 'oled', label: 'OLED', icon: Moon },
                         { id: 'cyber', label: 'Cyber', icon: Sparkles },
                       ].map((t) => (
                         <button

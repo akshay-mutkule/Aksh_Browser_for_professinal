@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Search,
@@ -23,17 +23,13 @@ import {
   Plus,
   X,
   Check,
-  Cpu,
-  Compass,
   RefreshCw,
   Radio,
   Layers,
   Flame,
   BookmarkCheck,
   Mic,
-  MicOff,
   Camera,
-  ExternalLink,
   Workflow,
   Terminal,
   Code2,
@@ -45,12 +41,16 @@ import {
   ChevronDown,
   ChevronUp,
   Bot,
-  Calculator
+  Calculator,
+  Command,
+  Maximize2,
+  GraduationCap,
+  Newspaper
 } from 'lucide-react';
 import { SPEED_DIAL_SHORTCUTS } from '../../data/mockWebsites';
-import { Bookmark as BookmarkType, HistoryItem } from '../../types';
+import { Bookmark as BookmarkType, HistoryItem, BrowserSettings } from '../../types';
 import { resolveSearchOrUrl } from '../../utils/searchRouter';
-import { evaluateSmartOmni, SmartOmniResult } from '../../utils/smartOmni';
+import { evaluateSmartOmni } from '../../utils/smartOmni';
 
 interface BriefingItem {
   id: string;
@@ -88,6 +88,15 @@ const DEFAULT_BRIEFINGS: BriefingItem[] = [
   },
 ];
 
+const THEME_SWATCHES: Array<{ id: BrowserSettings['theme']; label: string; color: string }> = [
+  { id: 'light', label: 'Clean Light', color: '#f8fafc' },
+  { id: 'dark', label: 'Midnight Dark', color: '#0f172a' },
+  { id: 'nord', label: 'Arctic Nord', color: '#3b4252' },
+  { id: 'solarized', label: 'Warm Solarized', color: '#fdf6e3' },
+  { id: 'oled', label: 'Pure OLED', color: '#000000' },
+  { id: 'cyber', label: 'Cyber Violet', color: '#311d5c' },
+];
+
 interface NewTabProps {
   onNavigate: (url: string) => void;
   bookmarks: BookmarkType[];
@@ -101,6 +110,10 @@ interface NewTabProps {
   onOpenCrossTabSynthesis?: () => void;
   onOpenCrossExaminer?: () => void;
   onToggleZenMode?: () => void;
+  currentTheme?: BrowserSettings['theme'];
+  onChangeTheme?: (theme: BrowserSettings['theme']) => void;
+  openTabsCount?: number;
+  onOpenCommandPalette?: () => void;
 }
 
 export const NewTab: React.FC<NewTabProps> = ({
@@ -115,21 +128,25 @@ export const NewTab: React.FC<NewTabProps> = ({
   onOpenCrossTabSynthesis,
   onOpenCrossExaminer,
   onToggleZenMode,
+  currentTheme = 'light',
+  onChangeTheme,
+  openTabsCount = 1,
+  onOpenCommandPalette,
 }) => {
   const [searchInput, setSearchInput] = useState('');
-  const [isAiMode, setIsAiMode] = useState(false);
   const [searchMode, setSearchMode] = useState<'google' | 'ai' | 'agent' | 'scholar' | 'news'>('google');
   const [isListeningVoice, setIsListeningVoice] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState<string>('');
+  const [currentDateLabel, setCurrentDateLabel] = useState<string>('');
   const [greeting, setGreeting] = useState<string>('Welcome');
   const [copiedResult, setCopiedResult] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Real-time instant evaluator for math, units, timezones, and bang commands
   const smartOmniResult = useMemo(() => {
     return evaluateSmartOmni(searchInput);
   }, [searchInput]);
 
-  // Custom Speed Dials (combines defaults with any user-added ones stored locally)
   const [customShortcuts, setCustomShortcuts] = useState<Array<{ id: string; title: string; url: string; icon: string }>>(() => {
     try {
       const saved = localStorage.getItem('aksh_custom_speeddials');
@@ -143,18 +160,16 @@ export const NewTab: React.FC<NewTabProps> = ({
   const [newShortcutTitle, setNewShortcutTitle] = useState('');
   const [newShortcutUrl, setNewShortcutUrl] = useState('');
 
-  // Three horizontal lines collapsible drawer state (keeps home page neat & clean by default)
+  // Keep home page serene and uncluttered by default
   const [showExtendedDrawer, setShowExtendedDrawer] = useState(false);
   const [drawerCategory, setDrawerCategory] = useState<'all' | 'apps' | 'radar' | 'scratchpad' | 'trending'>('all');
   const [drawerFilter, setDrawerFilter] = useState('');
 
-  // Quick Scratchpad state
   const [scratchpadText, setScratchpadText] = useState(() => {
     return localStorage.getItem('aksh_quick_scratchpad') || '';
   });
   const [scratchpadSaved, setScratchpadSaved] = useState(false);
 
-  // AI Daily Briefing state
   const [briefings, setBriefings] = useState<BriefingItem[]>(() => {
     try {
       const saved = localStorage.getItem('aksh_ai_daily_briefings');
@@ -166,6 +181,21 @@ export const NewTab: React.FC<NewTabProps> = ({
   const [isGeneratingBriefing, setIsGeneratingBriefing] = useState(false);
   const [briefingSaved, setBriefingSaved] = useState(false);
 
+  // Focus search input when pressing '/' anywhere outside inputs
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === '/' &&
+        !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || (e.target as HTMLElement)?.isContentEditable)
+      ) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const handleRefreshBriefing = async () => {
     setIsGeneratingBriefing(true);
     try {
@@ -174,7 +204,7 @@ export const NewTab: React.FC<NewTabProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message:
-            'Generate 3 timely, high-impact technology & research intelligence briefing cards for today. Format strictly as JSON array of objects with keys: "id" (string), "tag" (2 words max e.g. "Frontier AI", "Biotech"), "title" (concise headline), "summary" (1-2 sentences), "query" (suggested search query). Do not wrap with extra text, output only JSON.',
+            'Generate 3 timely, high-impact technology & research intelligence briefing cards for today. Format strictly as JSON array of objects with keys: "id" (string), "tag" (2 words max e.g. "Frontier AI", "Biotech"), "title" (concise headline), "summary" (1-2 sentences), "query" (suggested search query). Output only JSON.',
           conversationHistory: [],
           mode: 'general',
         }),
@@ -189,7 +219,6 @@ export const NewTab: React.FC<NewTabProps> = ({
         }
       }
     } catch {
-      // Rotate order gracefully
       const rotated = [...briefings.slice(1), briefings[0]];
       setBriefings(rotated);
     } finally {
@@ -201,23 +230,22 @@ export const NewTab: React.FC<NewTabProps> = ({
     if (!onSaveAsNote || briefings.length === 0) return;
     const title = `AI Daily Intelligence Briefing - ${new Date().toLocaleDateString()}`;
     let md = `# ${title}\n\n`;
-    md += `*Compiled by Aksh AI Browser*\n\n---\n\n`;
     briefings.forEach((b, i) => {
       md += `### ${i + 1}. [${b.tag}] ${b.title}\n`;
       md += `${b.summary}\n\n`;
-      md += `*Suggested Research Query:* \`${b.query}\`\n\n`;
+      md += `Suggested query: \`${b.query}\`\n\n`;
     });
     onSaveAsNote(title, md, 'aksh://newtab');
     setBriefingSaved(true);
     setTimeout(() => setBriefingSaved(false), 2500);
   };
 
-  // Update clock & greeting
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
-      setCurrentTime(
-        now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      setCurrentTime(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      setCurrentDateLabel(
+        now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })
       );
       const hour = now.getHours();
       if (hour < 12) setGreeting('Good morning');
@@ -267,7 +295,6 @@ export const NewTab: React.FC<NewTabProps> = ({
     const q = searchInput.trim();
     if (!q) return;
 
-    // Check smart omni bang or action
     if (smartOmniResult) {
       if (smartOmniResult.targetUrl === 'action:voice') {
         if (onToggleVoiceHud) onToggleVoiceHud();
@@ -290,7 +317,7 @@ export const NewTab: React.FC<NewTabProps> = ({
       return;
     }
 
-    if (searchMode === 'ai' || isAiMode || q.startsWith('!ai ') || q.startsWith('!gemini ')) {
+    if (searchMode === 'ai' || q.startsWith('!ai ') || q.startsWith('!gemini ')) {
       const cleanQ = q.replace(/^!(ai|gemini)\s+/, '');
       onNavigate(`aksh://research?q=${encodeURIComponent(cleanQ)}`);
       return;
@@ -376,7 +403,6 @@ export const NewTab: React.FC<NewTabProps> = ({
       return;
     }
 
-    // Resolve search: if available in this web, navigates to it; if NOT available, directs to Google!
     const resolution = resolveSearchOrUrl(q, { bookmarks, history });
     onNavigate(resolution.targetUrl);
   };
@@ -386,84 +412,90 @@ export const NewTab: React.FC<NewTabProps> = ({
       onToggleVoiceHud();
       return;
     }
-    setIsListeningVoice(true);
+    setVoiceError(null);
     const SpeechRec = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (SpeechRec) {
-      try {
-        const rec = new SpeechRec();
-        rec.continuous = false;
-        rec.interimResults = false;
-        rec.lang = 'en-US';
-        rec.onresult = (evt: any) => {
-          const text = evt.results[0][0].transcript;
-          setSearchInput(text);
-          setIsListeningVoice(false);
-          onNavigate(`https://www.google.com/search?q=${encodeURIComponent(text)}`);
-        };
-        rec.onerror = () => setIsListeningVoice(false);
-        rec.onend = () => setIsListeningVoice(false);
-        rec.start();
-        return;
-      } catch {}
+    if (!SpeechRec) {
+      setVoiceError('Speech recognition is unavailable in this browser context.');
+      setTimeout(() => setVoiceError(null), 3500);
+      return;
     }
-    setTimeout(() => {
+
+    try {
+      setIsListeningVoice(true);
+      const rec = new SpeechRec();
+      rec.continuous = false;
+      rec.interimResults = false;
+      rec.lang = 'en-US';
+      rec.onresult = (evt: any) => {
+        const text = evt.results[0][0].transcript;
+        setSearchInput(text);
+        setIsListeningVoice(false);
+        onNavigate(`https://www.google.com/search?q=${encodeURIComponent(text)}`);
+      };
+      rec.onerror = () => {
+        setIsListeningVoice(false);
+        setVoiceError('Microphone capture was interrupted or denied.');
+        setTimeout(() => setVoiceError(null), 3500);
+      };
+      rec.onend = () => setIsListeningVoice(false);
+      rec.start();
+    } catch {
       setIsListeningVoice(false);
-      const sample = 'Quantum Computing Breakthroughs 2026';
-      setSearchInput(sample);
-      onNavigate(`https://www.google.com/search?q=${encodeURIComponent(sample)}`);
-    }, 1800);
+      setVoiceError('Could not initialize microphone dictation.');
+      setTimeout(() => setVoiceError(null), 3500);
+    }
   };
 
   const getShortcutIcon = (iconName: string) => {
     switch (iconName) {
       case 'Zap':
-        return <Zap className="w-5 h-5 text-amber-600 fill-amber-600/20" />;
+        return <Zap className="w-5 h-5 text-amber-500" />;
       case 'Network':
-        return <Network className="w-5 h-5 text-indigo-600" />;
+        return <Network className="w-5 h-5 text-indigo-500" />;
       case 'FileText':
-        return <FileText className="w-5 h-5 text-rose-600" />;
+        return <FileText className="w-5 h-5 text-rose-500" />;
       case 'Scale':
-        return <Scale className="w-5 h-5 text-pink-600" />;
+        return <Scale className="w-5 h-5 text-pink-500" />;
       case 'StickyNote':
-        return <StickyNote className="w-5 h-5 text-emerald-600" />;
+        return <StickyNote className="w-5 h-5 text-emerald-500" />;
       case 'Bookmark':
-        return <Bookmark className="w-5 h-5 text-cyan-600 fill-cyan-600/20" />;
+        return <Bookmark className="w-5 h-5 text-cyan-500" />;
       case 'History':
-        return <History className="w-5 h-5 text-purple-600" />;
+        return <History className="w-5 h-5 text-purple-500" />;
       case 'Download':
-        return <Download className="w-5 h-5 text-teal-600" />;
+        return <Download className="w-5 h-5 text-teal-500" />;
       case 'Settings':
-        return <Settings className="w-5 h-5 text-slate-600" />;
+        return <Settings className="w-5 h-5 text-slate-500" />;
       case 'Play':
-        return <Play className="w-5 h-5 text-red-600 fill-red-600" />;
+        return <Play className="w-5 h-5 text-red-500" />;
       case 'Globe':
-        return <Globe className="w-5 h-5 text-slate-700" />;
+        return <Globe className="w-5 h-5 text-sky-500" />;
       case 'Code':
-        return <Code className="w-5 h-5 text-slate-800" />;
+        return <Code className="w-5 h-5 text-indigo-500" />;
       case 'Laptop':
-        return <Laptop className="w-5 h-5 text-blue-600" />;
+        return <Laptop className="w-5 h-5 text-blue-500" />;
       case 'BookOpen':
-        return <BookOpen className="w-5 h-5 text-amber-700" />;
+        return <BookOpen className="w-5 h-5 text-amber-600" />;
       case 'Sparkles':
-        return <Sparkles className="w-5 h-5 text-purple-600 fill-purple-600/20" />;
+        return <Sparkles className="w-5 h-5 text-purple-500" />;
       case 'Workflow':
-        return <Workflow className="w-5 h-5 text-indigo-600" />;
+        return <Workflow className="w-5 h-5 text-indigo-500" />;
       case 'Terminal':
-        return <Terminal className="w-5 h-5 text-cyan-600" />;
+        return <Terminal className="w-5 h-5 text-cyan-500" />;
       case 'Code2':
         return <Code2 className="w-5 h-5 text-cyan-500" />;
       case 'Webhook':
-        return <Webhook className="w-5 h-5 text-purple-600" />;
+        return <Webhook className="w-5 h-5 text-purple-500" />;
       case 'Brain':
-        return <Brain className="w-5 h-5 text-indigo-400" />;
+        return <Brain className="w-5 h-5 text-indigo-500" />;
       case 'GitCompare':
-        return <GitCompare className="w-5 h-5 text-cyan-400" />;
+        return <GitCompare className="w-5 h-5 text-cyan-500" />;
       case 'Wrench':
-        return <Wrench className="w-5 h-5 text-cyan-400" />;
+        return <Wrench className="w-5 h-5 text-emerald-500" />;
       case 'Radio':
         return <Radio className="w-5 h-5 text-blue-500" />;
       default:
-        return <Search className="w-5 h-5 text-blue-600" />;
+        return <Search className="w-5 h-5 text-blue-500" />;
     }
   };
 
@@ -487,7 +519,7 @@ export const NewTab: React.FC<NewTabProps> = ({
     'app-devtools',
   ];
 
-  const primaryShortcuts = React.useMemo(() => {
+  const primaryShortcuts = useMemo(() => {
     const list: typeof allShortcuts = [];
     customShortcuts.forEach((cs) => list.push(cs));
     for (const s of SPEED_DIAL_SHORTCUTS) {
@@ -498,19 +530,119 @@ export const NewTab: React.FC<NewTabProps> = ({
     return list.slice(0, 8);
   }, [customShortcuts]);
 
+  const isDarkSurface =
+    currentTheme === 'dark' || currentTheme === 'oled' || currentTheme === 'nord' || currentTheme === 'cyber';
+
+  const modeHero = {
+    google: { title: 'Aksh Search', sub: 'Instant web routing, smart math & local knowledge' },
+    ai: { title: 'Gemini Deep Research', sub: 'Multimodal synthesis with verifiable source citations' },
+    agent: { title: 'Autonomous Swarm', sub: 'Goal-driven multi-step web reasoning agents' },
+    scholar: { title: 'Academic Scholar', sub: 'Peer-reviewed papers, preprints & citations' },
+    news: { title: 'Global Wire', sub: 'Real-time technical & world developments' },
+  }[searchMode];
+
   return (
-    <div className="h-full overflow-y-auto bg-slate-50/60 flex flex-col items-center justify-start px-4 py-8 select-none">
-      <div className="w-full max-w-3xl flex flex-col items-center space-y-6 my-auto">
-        
-        {/* Minimalist Google / Browser Header */}
+    <div
+      className="h-full overflow-y-auto aksh-ambient-backdrop flex flex-col items-center justify-between px-4 sm:px-8 py-5 select-none transition-colors"
+      style={{ color: 'var(--aksh-text)' }}
+    >
+      {/* Top Serene Utility Bar */}
+      <div className="w-full max-w-5xl flex items-center justify-between gap-4 text-xs pt-1">
+        <div className="flex items-center gap-2 font-medium" style={{ color: 'var(--aksh-muted)' }}>
+          {currentDateLabel && <span>{currentDateLabel}</span>}
+          {currentTime && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums font-semibold" style={{ color: 'var(--aksh-text)' }}>
+                {currentTime}
+              </span>
+            </>
+          )}
+          <span aria-hidden="true" className="hidden sm:inline">·</span>
+          <span className="hidden sm:inline">{greeting}</span>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {/* Quick Theme Switcher Swatches */}
+          {onChangeTheme && (
+            <div
+              className="hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-lg border"
+              style={{
+                backgroundColor: 'var(--aksh-surface)',
+                borderColor: 'var(--aksh-border)',
+              }}
+              title="Switch Browser Theme"
+            >
+              {THEME_SWATCHES.map((swatch) => (
+                <button
+                  key={swatch.id}
+                  type="button"
+                  onClick={() => onChangeTheme(swatch.id)}
+                  className={`w-3.5 h-3.5 rounded-full border transition-transform cursor-pointer ${
+                    currentTheme === swatch.id
+                      ? 'scale-125 ring-2 ring-blue-500 border-white'
+                      : 'border-slate-400/50 hover:scale-110 opacity-80 hover:opacity-100'
+                  }`}
+                  style={{ backgroundColor: swatch.color }}
+                  title={swatch.label}
+                />
+              ))}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onNavigate('aksh://tasks')}
+            className="hover:underline font-medium cursor-pointer tabular-nums"
+            style={{ color: 'var(--aksh-muted)' }}
+            title="Inspect open browser tabs and memory"
+          >
+            {openTabsCount} {openTabsCount === 1 ? 'tab' : 'tabs'}
+          </button>
+
+          {onToggleZenMode && (
+            <button
+              type="button"
+              onClick={onToggleZenMode}
+              className="hidden md:flex items-center gap-1 font-medium cursor-pointer transition-opacity hover:opacity-80"
+              style={{ color: 'var(--aksh-muted)' }}
+              title="Toggle Zen Focus Mode (Alt+Z)"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+              <span>Zen</span>
+            </button>
+          )}
+
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              className="flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-mono font-medium cursor-pointer transition-colors"
+              style={{
+                backgroundColor: 'var(--aksh-surface)',
+                borderColor: 'var(--aksh-border)',
+                color: 'var(--aksh-muted)',
+              }}
+              title="Open Universal Command Palette (Ctrl+K)"
+            >
+              <Command className="w-3 h-3" />
+              <span>K</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Main Centered Hero, Omnisearch & Speed Dial */}
+      <div className="w-full max-w-3xl flex flex-col items-center space-y-6 my-auto py-6">
+        {/* Expressive Architectural Brand Header */}
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25 }}
-          className="flex flex-col items-center space-y-2 text-center select-none pt-2"
+          className="flex flex-col items-center space-y-1.5 text-center select-none"
         >
           {searchMode === 'google' ? (
-            <div className="text-6xl sm:text-7xl font-normal tracking-tight font-sans flex items-center justify-center select-none">
+            <div className="font-display text-5xl sm:text-6xl font-semibold tracking-tight flex items-center justify-center">
               <span className="text-[#4285F4]">G</span>
               <span className="text-[#EA4335]">o</span>
               <span className="text-[#FBBC05]">o</span>
@@ -518,82 +650,56 @@ export const NewTab: React.FC<NewTabProps> = ({
               <span className="text-[#34A853]">l</span>
               <span className="text-[#EA4335]">e</span>
             </div>
-          ) : searchMode === 'ai' ? (
-            <div className="flex flex-col items-center space-y-1">
-              <div className="flex items-center justify-center gap-2">
-                <span className="text-4xl sm:text-5xl font-black tracking-tight text-slate-900">Aksh</span>
-                <span className="text-4xl sm:text-5xl font-light tracking-tight text-blue-600">AI</span>
-              </div>
-              <p className="text-xs text-slate-500 font-medium tracking-normal">Frontier Multimodal Intelligence & Deep Research</p>
-            </div>
           ) : (
-            <div className="flex flex-col items-center space-y-1">
-              <div className="flex items-center justify-center gap-2">
-                <span className="text-4xl sm:text-5xl font-black tracking-tight text-slate-900">Aksh</span>
-                <span className="text-4xl sm:text-5xl font-light tracking-tight text-indigo-600">Agents</span>
-              </div>
-              <p className="text-xs text-slate-500 font-medium tracking-normal">Autonomous Goal-Driven Multi-Agent Swarm</p>
-            </div>
+            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight" style={{ color: 'var(--aksh-text)' }}>
+              {modeHero.title}
+            </h1>
           )}
-
-          {currentTime && (
-            <div className="text-xs text-slate-400 font-medium flex items-center gap-2">
-              <span className="font-mono">{currentTime}</span>
-              <span aria-hidden="true">&middot;</span>
-              <span>{greeting}</span>
-            </div>
-          )}
+          <p className="text-xs font-medium tracking-normal" style={{ color: 'var(--aksh-muted)' }}>
+            {modeHero.sub}
+          </p>
         </motion.div>
 
-        {/* Minimalist Search Mode Switcher */}
-        <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-full text-xs font-medium text-slate-600 shadow-2xs">
-          <button
-            onClick={() => {
-              setSearchMode('google');
-              setIsAiMode(false);
-            }}
-            className={`px-3.5 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
-              searchMode === 'google' && !isAiMode
-                ? 'bg-white text-slate-900 font-semibold shadow-xs'
-                : 'hover:text-slate-900'
-            }`}
-          >
-            <span className="text-[#4285F4] font-bold text-xs">G</span>
-            <span>Google</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setSearchMode('ai');
-              setIsAiMode(true);
-            }}
-            className={`px-3.5 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
-              searchMode === 'ai' || isAiMode
-                ? 'bg-white text-blue-600 font-semibold shadow-xs'
-                : 'hover:text-slate-900'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-            <span>Gemini AI</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setSearchMode('agent');
-              setIsAiMode(false);
-            }}
-            className={`px-3.5 py-1 rounded-full transition-all cursor-pointer flex items-center gap-1.5 ${
-              searchMode === 'agent'
-                ? 'bg-white text-indigo-600 font-semibold shadow-xs'
-                : 'hover:text-slate-900'
-            }`}
-          >
-            <Bot className="w-3.5 h-3.5 text-indigo-600" />
-            <span>Agent Swarm</span>
-          </button>
+        {/* 5-Mode Segmented Switcher */}
+        <div
+          className="flex flex-wrap items-center justify-center gap-1 p-1 rounded-xl border text-xs font-medium shadow-2xs"
+          style={{
+            backgroundColor: isDarkSurface ? 'rgba(15, 23, 42, 0.55)' : 'rgba(226, 232, 240, 0.65)',
+            borderColor: 'var(--aksh-border)',
+            color: 'var(--aksh-muted)',
+          }}
+        >
+          {[
+            { id: 'google' as const, label: 'Web', icon: Globe },
+            { id: 'ai' as const, label: 'Gemini AI', icon: Sparkles },
+            { id: 'agent' as const, label: 'Agents', icon: Bot },
+            { id: 'scholar' as const, label: 'Scholar', icon: GraduationCap },
+            { id: 'news' as const, label: 'News', icon: Newspaper },
+          ].map((m) => {
+            const Icon = m.icon;
+            const active = searchMode === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setSearchMode(m.id)}
+                className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                  active ? 'shadow-xs font-semibold' : 'hover:opacity-90'
+                }`}
+                style={
+                  active
+                    ? { backgroundColor: 'var(--aksh-surface)', color: 'var(--aksh-text)' }
+                    : { color: 'var(--aksh-muted)' }
+                }
+              >
+                <Icon className={`w-3.5 h-3.5 ${active ? 'text-blue-500' : ''}`} />
+                <span>{m.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Clean, Focused Search Bar */}
+        {/* High-Craft Precision Omnisearch Bar */}
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
@@ -602,80 +708,103 @@ export const NewTab: React.FC<NewTabProps> = ({
         >
           <form
             onSubmit={handleSearch}
-            className="w-full relative flex items-center bg-white border border-slate-200/90 hover:border-slate-300 hover:shadow-md focus-within:border-blue-500 focus-within:shadow-md focus-within:ring-4 focus-within:ring-blue-500/10 rounded-full px-4 py-2.5 shadow-xs transition-all"
+            className="w-full relative flex items-center rounded-2xl px-4 py-2.5 shadow-sm transition-all border focus-within:ring-4 focus-within:ring-blue-500/12 focus-within:border-blue-500"
+            style={{
+              backgroundColor: 'var(--aksh-surface)',
+              borderColor: 'var(--aksh-border)',
+            }}
           >
-            <div className="pr-2.5 text-slate-400 shrink-0">
-              <Search className="w-4 h-4 text-slate-400" />
+            <div className="pr-2.5 shrink-0" style={{ color: 'var(--aksh-muted)' }}>
+              <Search className="w-4 h-4" />
             </div>
 
             <input
+              ref={searchInputRef}
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder={
                 searchMode === 'agent'
-                  ? 'Assign goal to Autonomous Agent Swarm...'
-                  : searchMode === 'ai' || isAiMode
-                  ? 'Ask Gemini 3.7 anything or enter deep research topic...'
-                  : 'Search Google or type a web address...'
+                  ? 'Assign a goal to Autonomous Agent Swarm...'
+                  : searchMode === 'ai'
+                  ? 'Ask Gemini 3.7 anything or start deep research...'
+                  : searchMode === 'scholar'
+                  ? 'Search academic papers, DOIs, and authors...'
+                  : searchMode === 'news'
+                  ? 'Search global headlines and briefings...'
+                  : 'Search Google, calculate math, run !bangs, or enter a URL...'
               }
-              className="w-full bg-transparent text-slate-800 placeholder-slate-400 text-sm focus:outline-none py-1"
+              className="w-full bg-transparent text-sm focus:outline-none py-1 placeholder:opacity-60"
+              style={{ color: 'var(--aksh-text)' }}
               autoFocus
             />
 
             <div className="flex items-center gap-1 shrink-0">
-              {/* Voice Search Button */}
+              {!searchInput && (
+                <kbd
+                  className="hidden sm:inline-block px-1.5 py-0.5 rounded border text-[10px] font-mono mr-1"
+                  style={{ borderColor: 'var(--aksh-border)', color: 'var(--aksh-muted)' }}
+                  title="Press / to focus search"
+                >
+                  /
+                </kbd>
+              )}
+
               <button
                 type="button"
                 onClick={handleTriggerVoiceSearch}
-                className={`p-2 rounded-full transition-colors cursor-pointer ${
+                className={`p-2 rounded-xl transition-colors cursor-pointer ${
                   isListeningVoice
-                    ? 'bg-rose-100 text-rose-600 animate-pulse'
-                    : 'hover:bg-slate-100 text-slate-500 hover:text-blue-600'
+                    ? 'bg-rose-500/15 text-rose-500 ring-1 ring-rose-500/40'
+                    : 'hover:bg-slate-500/10'
                 }`}
+                style={!isListeningVoice ? { color: 'var(--aksh-accent)' } : undefined}
                 title="Search with Voice"
               >
-                <Mic className="w-4 h-4 text-[#4285F4]" />
+                <Mic className="w-4 h-4" />
               </button>
 
-              {/* Google Lens Trigger */}
               <button
                 type="button"
                 onClick={() => onNavigate('https://www.google.com/search?q=visual+search+google+lens')}
-                className="p-2 rounded-full hover:bg-slate-100 text-slate-500 hover:text-red-500 transition-colors cursor-pointer"
+                className="p-2 rounded-xl hover:bg-slate-500/10 transition-colors cursor-pointer"
+                style={{ color: 'var(--aksh-muted)' }}
                 title="Google Lens Visual Search"
               >
-                <Camera className="w-4 h-4 text-[#EA4335]" />
+                <Camera className="w-4 h-4" />
               </button>
 
               <button
                 type="submit"
-                className="w-8 h-8 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs shrink-0 ml-1"
+                className="w-9 h-9 rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs shrink-0 ml-1"
                 title="Search"
               >
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </form>
 
-          {/* Live Search Routing & Smart Omni Evaluator (Only visible while user types) */}
+          {voiceError && (
+            <div className="mt-2 px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-600 text-xs text-center">
+              {voiceError}
+            </div>
+          )}
+
+          {/* Live Search Routing & Smart Omni Evaluator */}
           {searchInput.trim().length > 1 && (() => {
-            // 1. Bang Command Preview
             if (smartOmniResult && smartOmniResult.type === 'bang') {
               return (
-                <div className="mt-2.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-50 via-purple-50 to-indigo-50 border border-violet-200/80 text-xs flex items-center justify-between shadow-xs animate-in fade-in duration-150">
+                <div className="mt-2.5 px-4 py-2.5 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs flex items-center justify-between shadow-xs animate-in fade-in duration-150">
                   <div className="flex items-center gap-2.5 truncate">
-                    <div className="w-6 h-6 rounded-lg bg-violet-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
-                      <Zap className="w-3.5 h-3.5 fill-white" />
+                    <div className="w-6 h-6 rounded-lg bg-violet-600 text-white flex items-center justify-center shrink-0">
+                      <Zap className="w-3.5 h-3.5" />
                     </div>
                     <div className="truncate">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-violet-950">{smartOmniResult.title}</span>
-                        <span className="text-[10px] font-semibold px-1.5 py-0.5 bg-violet-200/70 text-violet-800 rounded">
-                          Bang Shortcut
-                        </span>
+                        <span className="font-bold">{smartOmniResult.title}</span>
+                        <span className="text-[11px] font-medium text-violet-500">· Bang Shortcut</span>
                       </div>
-                      <p className="text-slate-600 truncate text-[11px]">{smartOmniResult.description}</p>
+                      <p className="opacity-75 truncate text-[11px]">{smartOmniResult.description}</p>
                     </div>
                   </div>
                   <button
@@ -690,15 +819,14 @@ export const NewTab: React.FC<NewTabProps> = ({
                         onNavigate(smartOmniResult.targetUrl);
                       }
                     }}
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-700 text-white shadow-2xs transition-colors cursor-pointer shrink-0 ml-3"
+                    className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-700 text-white transition-colors cursor-pointer shrink-0 ml-3"
                   >
-                    Execute Bang ↵
+                    Execute
                   </button>
                 </div>
               );
             }
 
-            // 2. Instant Math, Unit, Currency, or Timezone Calculation
             if (
               smartOmniResult &&
               (smartOmniResult.type === 'math' ||
@@ -707,9 +835,9 @@ export const NewTab: React.FC<NewTabProps> = ({
                 smartOmniResult.type === 'timezone')
             ) {
               return (
-                <div className="mt-2.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200/90 text-xs flex items-center justify-between shadow-xs animate-in fade-in duration-150">
+                <div className="mt-2.5 px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs flex items-center justify-between shadow-xs animate-in fade-in duration-150">
                   <div className="flex items-center gap-2.5 truncate">
-                    <div className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                    <div className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
                       {smartOmniResult.type === 'timezone' ? (
                         <Clock className="w-3.5 h-3.5" />
                       ) : smartOmniResult.type === 'unit' ? (
@@ -720,11 +848,11 @@ export const NewTab: React.FC<NewTabProps> = ({
                     </div>
                     <div className="truncate">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-emerald-950">{smartOmniResult.title}:</span>
-                        <span className="font-bold text-emerald-800 text-sm font-mono">{smartOmniResult.value}</span>
+                        <span className="font-semibold">{smartOmniResult.title}:</span>
+                        <span className="font-bold text-emerald-600 text-sm font-mono tabular-nums">{smartOmniResult.value}</span>
                       </div>
                       {smartOmniResult.description && (
-                        <span className="text-emerald-700/80 text-[11px]">{smartOmniResult.description}</span>
+                        <span className="opacity-75 text-[11px]">{smartOmniResult.description}</span>
                       )}
                     </div>
                   </div>
@@ -736,65 +864,65 @@ export const NewTab: React.FC<NewTabProps> = ({
                         setCopiedResult(true);
                         setTimeout(() => setCopiedResult(false), 2000);
                       }}
-                      className="px-3 py-1 rounded-lg text-xs font-semibold bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-2xs transition-colors cursor-pointer"
+                      className="px-3 py-1 rounded-lg text-xs font-semibold border border-emerald-500/30 hover:bg-emerald-500/15 transition-colors cursor-pointer"
                     >
-                      {copiedResult ? 'Copied!' : 'Copy'}
+                      {copiedResult ? 'Copied' : 'Copy'}
                     </button>
                     <button
                       type="button"
                       onClick={handleSearch}
-                      className="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition-colors cursor-pointer"
+                      className="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
                     >
-                      Search Google ↵
+                      Search Web
                     </button>
                   </div>
                 </div>
               );
             }
 
-            // 3. Autonomous Agent Swarm Search
             if (searchMode === 'agent') {
               return (
-                <div className="mt-2.5 px-4 py-2 rounded-xl bg-violet-50/80 border border-violet-200 text-xs flex items-center justify-between shadow-xs">
+                <div className="mt-2.5 px-4 py-2 rounded-xl bg-violet-500/10 border border-violet-500/30 text-xs flex items-center justify-between shadow-xs">
                   <div className="flex items-center gap-2.5 truncate">
-                    <div className="w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center shrink-0">
-                      <Bot className="w-3 h-3 text-white" />
-                    </div>
-                    <span className="font-bold text-violet-800">Autonomous Agent Swarm:</span>
-                    <span className="text-slate-700 truncate max-w-xs">
-                      Will orchestrate multi-agent workflow for &quot;{searchInput.trim()}&quot;
+                    <Bot className="w-4 h-4 text-violet-500 shrink-0" />
+                    <span className="font-bold">Agent Swarm:</span>
+                    <span className="opacity-80 truncate max-w-xs">
+                      Orchestrate multi-step workflow for &quot;{searchInput.trim()}&quot;
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={handleSearch}
-                    className="px-3 py-1 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-700 text-white shadow-2xs transition-colors cursor-pointer shrink-0 ml-2"
+                    className="px-3 py-1 rounded-lg text-xs font-semibold bg-violet-600 hover:bg-violet-700 text-white transition-colors cursor-pointer shrink-0 ml-2"
                   >
-                    Deploy Agents ↵
+                    Deploy Agents
                   </button>
                 </div>
               );
             }
 
-            // 4. Live Search Router: In Web vs Direct to Google
             const res = resolveSearchOrUrl(searchInput, { bookmarks, history });
             return (
-              <div className="mt-2.5 px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs flex items-center justify-between shadow-xs">
+              <div
+                className="mt-2.5 px-4 py-2 rounded-xl border text-xs flex items-center justify-between shadow-xs"
+                style={{
+                  backgroundColor: 'var(--aksh-surface)',
+                  borderColor: 'var(--aksh-border)',
+                }}
+              >
                 <div className="flex items-center gap-2.5 truncate">
                   {res.isAvailableInWeb ? (
                     <>
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                      <span className="font-bold text-emerald-800">Available in this Web:</span>
-                      <span className="text-slate-700 font-medium truncate max-w-xs">{res.title}</span>
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                      <span className="font-semibold text-emerald-600">Available locally:</span>
+                      <span className="font-medium truncate max-w-xs">{res.title}</span>
                     </>
                   ) : (
                     <>
-                      <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-[10px] shrink-0">
-                        G
-                      </div>
-                      <span className="font-bold text-blue-800">Not in this Web:</span>
-                      <span className="text-slate-600 truncate max-w-xs">
-                        Will direct to Google Search for &quot;{searchInput.trim()}&quot;
+                      <Search className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                      <span className="font-semibold text-blue-600">Live Web:</span>
+                      <span className="opacity-75 truncate max-w-xs">
+                        Search for &quot;{searchInput.trim()}&quot;
                       </span>
                     </>
                   )}
@@ -803,27 +931,19 @@ export const NewTab: React.FC<NewTabProps> = ({
                 <button
                   type="button"
                   onClick={handleSearch}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0 ml-2 ${
-                    res.isAvailableInWeb
-                      ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
-                      : 'bg-blue-600 hover:bg-blue-700 text-white shadow-2xs'
-                  }`}
+                  className="px-3 py-1 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer shrink-0 ml-2"
                 >
-                  {res.isAvailableInWeb ? 'Open in Web ↵' : 'Direct to Google ↵'}
+                  {res.isAvailableInWeb ? 'Open Page' : 'Search'}
                 </button>
               </div>
             );
           })()}
 
-          {/* Contextual Intelligence Chips (Only when AI or Agent mode is selected, keeping Google mode pristine) */}
+          {/* Contextual Suggestions when AI or Agent Mode selected */}
           {searchInput.trim().length === 0 && (searchMode === 'ai' || searchMode === 'agent') && (
-            <div className="flex items-center justify-center gap-1.5 flex-wrap pt-2 text-xs animate-in fade-in duration-150">
-              {searchMode === 'agent' ? (
-                <>
-                  <span className="text-[10px] font-semibold text-violet-700 flex items-center gap-1">
-                    <Bot className="w-3 h-3 text-violet-600" /> Swarm Goals:
-                  </span>
-                  {[
+            <div className="flex items-center justify-center gap-2 flex-wrap pt-2.5 text-xs animate-in fade-in duration-150">
+              {searchMode === 'agent'
+                ? [
                     'Audit web security & privacy leaks',
                     'Synthesize quantum error papers',
                     'Competitive analysis of AI browsers',
@@ -832,18 +952,17 @@ export const NewTab: React.FC<NewTabProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => onNavigate(`aksh://agent?goal=${encodeURIComponent(goal)}`)}
-                      className="px-2.5 py-0.5 rounded-full bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-800 text-[11px] font-medium transition-all cursor-pointer shadow-2xs hover:scale-105"
+                      className="px-3 py-1 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer hover:border-violet-400"
+                      style={{
+                        backgroundColor: 'var(--aksh-surface)',
+                        borderColor: 'var(--aksh-border)',
+                        color: 'var(--aksh-text)',
+                      }}
                     >
                       {goal}
                     </button>
-                  ))}
-                </>
-              ) : (
-                <>
-                  <span className="text-[10px] font-semibold text-purple-700 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-purple-600" /> Frontier Topics:
-                  </span>
-                  {[
+                  ))
+                : [
                     'Quantum computing roadmap 2026',
                     'Transformer self-attention explained',
                     'Model Context Protocol MCP guide',
@@ -852,36 +971,48 @@ export const NewTab: React.FC<NewTabProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => onNavigate(`aksh://research?q=${encodeURIComponent(topic)}`)}
-                      className="px-2.5 py-0.5 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-[11px] font-medium transition-all cursor-pointer shadow-2xs hover:scale-105"
+                      className="px-3 py-1 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer hover:border-blue-400"
+                      style={{
+                        backgroundColor: 'var(--aksh-surface)',
+                        borderColor: 'var(--aksh-border)',
+                        color: 'var(--aksh-text)',
+                      }}
                     >
                       {topic}
                     </button>
                   ))}
-                </>
-              )}
             </div>
           )}
         </motion.div>
 
-        {/* Neat & Clean Speed Dial Row (Top 8 Favorite Shortcuts) */}
+        {/* Refined 8-Tile Speed Dial Dock */}
         <motion.div
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, delay: 0.08 }}
-          className="w-full flex justify-center"
+          className="w-full flex flex-col items-center space-y-2.5"
         >
-          <div className="grid grid-cols-4 sm:grid-cols-8 gap-3 sm:gap-3.5 justify-items-center">
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-3 sm:gap-4 justify-items-center">
             {primaryShortcuts.map((item) => (
               <button
                 key={item.id}
                 onClick={() => onNavigate(item.url)}
-                className="flex flex-col items-center gap-1.5 group w-18 cursor-pointer"
+                className="flex flex-col items-center gap-2 group w-18 cursor-pointer"
                 title={`${item.title} (${item.url})`}
               >
-                <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200/90 group-hover:border-slate-300 group-hover:shadow-md transition-all flex items-center justify-center shadow-2xs group-hover:-translate-y-0.5">
+                <div
+                  className="w-12 h-12 rounded-2xl border transition-all flex items-center justify-center shadow-xs group-hover:-translate-y-0.5 group-hover:shadow-md group-hover:border-blue-400/60"
+                  style={{
+                    backgroundColor: 'var(--aksh-surface)',
+                    borderColor: 'var(--aksh-border)',
+                  }}
+                >
                   {getShortcutIcon(item.icon)}
                 </div>
-                <span className="text-[11px] text-slate-600 group-hover:text-slate-900 truncate w-full text-center font-medium transition-colors">
+                <span
+                  className="text-[11px] truncate w-full text-center font-medium transition-colors"
+                  style={{ color: 'var(--aksh-muted)' }}
+                >
                   {item.title}
                 </span>
               </button>
@@ -889,32 +1020,53 @@ export const NewTab: React.FC<NewTabProps> = ({
           </div>
         </motion.div>
 
-        {/* Three Horizontal Lines Menu Button (Under the clean home page) */}
-        <div className="flex flex-col items-center pt-2 pb-1">
+        {/* Toggle More Apps & Tools Drawer */}
+        <div className="flex items-center justify-center gap-3 pt-1">
           <button
             type="button"
             onClick={() => setShowExtendedDrawer(!showExtendedDrawer)}
-            className={`flex items-center gap-2 px-4 py-1.5 rounded-full border transition-all cursor-pointer group shadow-2xs ${
+            className="flex items-center gap-2 px-4 py-1.5 rounded-xl border transition-all cursor-pointer shadow-2xs text-xs font-medium"
+            style={
               showExtendedDrawer
-                ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                : 'bg-white hover:bg-slate-100 border-slate-200/90 text-slate-600 hover:text-slate-900 hover:border-slate-300'
-            }`}
-            title="Three horizontal lines: Open extra apps, feeds & tools drawer"
+                ? {
+                    backgroundColor: 'var(--aksh-text)',
+                    color: 'var(--aksh-bg)',
+                    borderColor: 'var(--aksh-text)',
+                  }
+                : {
+                    backgroundColor: 'var(--aksh-surface)',
+                    color: 'var(--aksh-muted)',
+                    borderColor: 'var(--aksh-border)',
+                  }
+            }
+            title="Open extra browser apps, feeds & scratchpad drawer"
           >
-            {/* Three Horizontal Lines Icon (Menu) */}
-            <Menu className={`w-4 h-4 transition-colors ${showExtendedDrawer ? 'text-white' : 'text-slate-500 group-hover:text-blue-600'}`} />
-            <span className="text-xs font-medium">
-              {showExtendedDrawer ? 'Close Extra Apps & Feeds' : 'More Apps & Tools'}
-            </span>
+            <Menu className="w-3.5 h-3.5" />
+            <span>{showExtendedDrawer ? 'Close Workspace Drawer' : 'More Apps & Tools'}</span>
             <ChevronDown
               className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                showExtendedDrawer ? 'rotate-180 text-white' : 'text-slate-400 group-hover:text-slate-600'
+                showExtendedDrawer ? 'rotate-180' : ''
               }`}
             />
           </button>
+
+          <button
+            type="button"
+            onClick={() => setShowAddShortcut(true)}
+            className="flex items-center gap-1 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer hover:border-blue-400/60"
+            style={{
+              backgroundColor: 'var(--aksh-surface)',
+              color: 'var(--aksh-muted)',
+              borderColor: 'var(--aksh-border)',
+            }}
+            title="Pin a custom website to your Speed Dial"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Tile</span>
+          </button>
         </div>
 
-        {/* Collapsible Drawer (Contains all extra / secondary tools & feeds under three horizontal lines) */}
+        {/* Collapsible Workspace Drawer */}
         <AnimatePresence>
           {showExtendedDrawer && (
             <motion.div
@@ -922,79 +1074,56 @@ export const NewTab: React.FC<NewTabProps> = ({
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="w-full space-y-6 pt-2 overflow-hidden"
+              className="w-full space-y-5 pt-2 overflow-hidden"
             >
-              {/* Category Filter Pills Inside Drawer */}
-              <div className="flex items-center justify-center gap-1.5 flex-wrap text-xs pb-1">
-                <button
-                  type="button"
-                  onClick={() => setDrawerCategory('all')}
-                  className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
-                    drawerCategory === 'all'
-                      ? 'bg-slate-900 text-white font-semibold shadow-2xs'
-                      : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200'
-                  }`}
+              {/* Segmented Drawer Category Control */}
+              <div className="flex justify-center">
+                <div
+                  className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl border text-xs"
+                  style={{
+                    backgroundColor: 'var(--aksh-surface)',
+                    borderColor: 'var(--aksh-border)',
+                  }}
                 >
-                  All Items ({allShortcuts.length} Apps + Feeds)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDrawerCategory('apps')}
-                  className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
-                    drawerCategory === 'apps'
-                      ? 'bg-blue-600 text-white font-semibold shadow-2xs'
-                      : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200'
-                  }`}
-                >
-                  Apps & Tools ({allShortcuts.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDrawerCategory('radar')}
-                  className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
-                    drawerCategory === 'radar'
-                      ? 'bg-purple-600 text-white font-semibold shadow-2xs'
-                      : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200'
-                  }`}
-                >
-                  AI Daily Radar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDrawerCategory('scratchpad')}
-                  className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
-                    drawerCategory === 'scratchpad'
-                      ? 'bg-emerald-600 text-white font-semibold shadow-2xs'
-                      : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200'
-                  }`}
-                >
-                  Scratchpad & History
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDrawerCategory('trending')}
-                  className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
-                    drawerCategory === 'trending'
-                      ? 'bg-indigo-600 text-white font-semibold shadow-2xs'
-                      : 'bg-white hover:bg-slate-100 text-slate-600 border border-slate-200'
-                  }`}
-                >
-                  Trending Topics
-                </button>
+                  {[
+                    { id: 'all' as const, label: `All (${allShortcuts.length})` },
+                    { id: 'apps' as const, label: 'Apps & Tools' },
+                    { id: 'radar' as const, label: 'AI Daily Radar' },
+                    { id: 'scratchpad' as const, label: 'Scratchpad & History' },
+                    { id: 'trending' as const, label: 'Topics' },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setDrawerCategory(tab.id)}
+                      className={`px-3 py-1 rounded-lg transition-all cursor-pointer font-medium ${
+                        drawerCategory === tab.id ? 'bg-blue-600 text-white shadow-2xs' : ''
+                      }`}
+                      style={drawerCategory !== tab.id ? { color: 'var(--aksh-muted)' } : undefined}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              {/* 1. Trending Prompts (when all or trending) */}
+              {/* 1. Topics */}
               {(drawerCategory === 'all' || drawerCategory === 'trending') && (
-                <div className="w-full flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar justify-center flex-wrap">
-                  <span className="text-slate-400 text-[11px] font-medium flex items-center gap-1">
+                <div className="w-full flex items-center gap-2 overflow-x-auto pb-1 text-xs justify-center flex-wrap">
+                  <span className="text-[11px] font-medium flex items-center gap-1" style={{ color: 'var(--aksh-muted)' }}>
                     <Sparkles className="w-3 h-3 text-indigo-500" />
-                    Trending:
+                    Suggested Research:
                   </span>
                   {trendingPrompts.map((prompt, idx) => (
                     <button
                       key={idx}
                       onClick={() => onNavigate(`aksh://research?q=${encodeURIComponent(prompt)}`)}
-                      className="px-2.5 py-1 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-indigo-600 transition-all cursor-pointer shadow-2xs text-[11px] whitespace-nowrap"
+                      className="px-2.5 py-1 rounded-lg border transition-colors cursor-pointer text-[11px] whitespace-nowrap hover:border-blue-400"
+                      style={{
+                        backgroundColor: 'var(--aksh-surface)',
+                        borderColor: 'var(--aksh-border)',
+                        color: 'var(--aksh-text)',
+                      }}
                     >
                       {prompt}
                     </button>
@@ -1002,12 +1131,18 @@ export const NewTab: React.FC<NewTabProps> = ({
                 </div>
               )}
 
-              {/* 2. Full Application Suite Grid (when all or apps) */}
+              {/* 2. Full Application Suite Grid */}
               {(drawerCategory === 'all' || drawerCategory === 'apps') && (
-                <div className="w-full p-4 rounded-2xl bg-white/70 border border-slate-200/90 shadow-2xs space-y-3">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-700 px-1 gap-2 flex-wrap">
+                <div
+                  className="w-full p-4 rounded-2xl border shadow-xs space-y-3"
+                  style={{
+                    backgroundColor: 'var(--aksh-surface)',
+                    borderColor: 'var(--aksh-border)',
+                  }}
+                >
+                  <div className="flex items-center justify-between text-xs font-bold px-1 gap-2 flex-wrap">
                     <span className="flex items-center gap-1.5">
-                      <Layers className="w-4 h-4 text-blue-600" />
+                      <Layers className="w-4 h-4 text-blue-500" />
                       <span>All Applications & Developer Tools ({allShortcuts.length})</span>
                     </span>
                     <div className="flex items-center gap-2">
@@ -1016,15 +1151,9 @@ export const NewTab: React.FC<NewTabProps> = ({
                         value={drawerFilter}
                         onChange={(e) => setDrawerFilter(e.target.value)}
                         placeholder="Filter tools..."
-                        className="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 w-28 sm:w-36 font-normal"
+                        className="px-2.5 py-1 rounded-lg border text-xs focus:outline-none focus:border-blue-500 w-32 sm:w-40 font-normal bg-transparent"
+                        style={{ borderColor: 'var(--aksh-border)', color: 'var(--aksh-text)' }}
                       />
-                      <button
-                        onClick={() => setShowAddShortcut(true)}
-                        className="text-blue-600 hover:underline flex items-center gap-1 font-semibold text-[11px] cursor-pointer"
-                      >
-                        <Plus className="w-3 h-3" />
-                        <span>Add Tile</span>
-                      </button>
                     </div>
                   </div>
 
@@ -1037,51 +1166,48 @@ export const NewTab: React.FC<NewTabProps> = ({
                           item.url.toLowerCase().includes(drawerFilter.toLowerCase())
                       )
                       .map((item) => (
-                      <button
-                        key={item.id}
-                        onClick={() => onNavigate(item.url)}
-                        className="flex flex-col items-center gap-1.5 group w-20 cursor-pointer"
-                        title={`${item.title} (${item.url})`}
-                      >
-                        <div className="w-11 h-11 rounded-2xl bg-white border border-slate-200 group-hover:border-blue-400 group-hover:shadow-md transition-all flex items-center justify-center shadow-2xs group-hover:-translate-y-0.5">
-                          {getShortcutIcon(item.icon)}
-                        </div>
-                        <span className="text-[11px] text-slate-600 group-hover:text-blue-600 truncate w-full text-center font-medium transition-colors">
-                          {item.title}
-                        </span>
-                      </button>
-                    ))}
-
-                    {/* Add Custom Shortcut Button */}
-                    <button
-                      onClick={() => setShowAddShortcut(true)}
-                      className="flex flex-col items-center gap-1.5 group w-20 cursor-pointer"
-                      title="Add Custom Shortcut"
-                    >
-                      <div className="w-11 h-11 rounded-2xl bg-slate-100 border border-dashed border-slate-300 group-hover:border-blue-500 group-hover:bg-blue-50 transition-all flex items-center justify-center text-slate-400 group-hover:text-blue-600">
-                        <Plus className="w-5 h-5" />
-                      </div>
-                      <span className="text-[11px] text-slate-500 group-hover:text-blue-600 font-medium">
-                        Add Tile
-                      </span>
-                    </button>
+                        <button
+                          key={item.id}
+                          onClick={() => onNavigate(item.url)}
+                          className="flex flex-col items-center gap-1.5 group w-20 cursor-pointer"
+                          title={`${item.title} (${item.url})`}
+                        >
+                          <div
+                            className="w-11 h-11 rounded-xl border group-hover:border-blue-400 transition-all flex items-center justify-center shadow-2xs group-hover:-translate-y-0.5"
+                            style={{
+                              backgroundColor: 'var(--aksh-canvas)',
+                              borderColor: 'var(--aksh-border)',
+                            }}
+                          >
+                            {getShortcutIcon(item.icon)}
+                          </div>
+                          <span className="text-[11px] truncate w-full text-center font-medium" style={{ color: 'var(--aksh-muted)' }}>
+                            {item.title}
+                          </span>
+                        </button>
+                      ))}
                   </div>
                 </div>
               )}
 
-              {/* 3. Recent History & Instant Scratchpad Row (when all or scratchpad) */}
+              {/* 3. Recent History & Instant Scratchpad */}
               {(drawerCategory === 'all' || drawerCategory === 'scratchpad') && (
                 <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  {/* Recent History Quick Jump */}
-                  <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-2.5">
-                    <div className="flex items-center justify-between font-bold text-slate-700">
+                  <div
+                    className="p-4 rounded-2xl border shadow-xs space-y-2.5"
+                    style={{
+                      backgroundColor: 'var(--aksh-surface)',
+                      borderColor: 'var(--aksh-border)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between font-bold">
                       <span className="flex items-center gap-1.5">
-                        <History className="w-3.5 h-3.5 text-purple-600" />
+                        <History className="w-3.5 h-3.5 text-purple-500" />
                         <span>Jump Back In</span>
                       </span>
                       <button
                         onClick={() => onNavigate('aksh://history')}
-                        className="text-[11px] text-indigo-600 hover:underline font-normal cursor-pointer"
+                        className="text-[11px] text-blue-500 hover:underline font-normal cursor-pointer"
                       >
                         View all
                       </button>
@@ -1093,35 +1219,38 @@ export const NewTab: React.FC<NewTabProps> = ({
                           <button
                             key={h.id}
                             onClick={() => onNavigate(h.url)}
-                            className="w-full text-left p-2 rounded-xl hover:bg-slate-50 flex items-center justify-between transition-colors group cursor-pointer"
+                            className="w-full text-left p-2 rounded-xl hover:bg-slate-500/10 flex items-center justify-between transition-colors group cursor-pointer"
                           >
                             <div className="truncate pr-2">
-                              <p className="font-medium text-slate-800 group-hover:text-blue-600 truncate">
-                                {h.title || h.url}
-                              </p>
-                              <p className="text-[10px] text-slate-400 font-mono truncate">{h.url}</p>
+                              <p className="font-medium truncate">{h.title || h.url}</p>
+                              <p className="text-[10px] opacity-60 font-mono truncate">{h.url}</p>
                             </div>
-                            <ArrowRight className="w-3 h-3 text-slate-300 group-hover:text-blue-600 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <ArrowRight className="w-3 h-3 opacity-40 group-hover:opacity-100 shrink-0" />
                           </button>
                         ))
                       ) : (
-                        <div className="py-4 text-center text-slate-400 italic text-[11px]">
+                        <div className="py-4 text-center opacity-60 italic text-[11px]">
                           Recently visited pages will appear here.
                         </div>
                       )}
                     </div>
                   </div>
 
-                  {/* Quick Scratchpad */}
-                  <div className="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-xs space-y-2 flex flex-col justify-between">
+                  <div
+                    className="p-4 rounded-2xl border shadow-xs space-y-2 flex flex-col justify-between"
+                    style={{
+                      backgroundColor: 'var(--aksh-surface)',
+                      borderColor: 'var(--aksh-border)',
+                    }}
+                  >
                     <div className="space-y-1.5">
-                      <div className="flex items-center justify-between font-bold text-slate-700">
+                      <div className="flex items-center justify-between font-bold">
                         <span className="flex items-center gap-1.5">
-                          <StickyNote className="w-3.5 h-3.5 text-emerald-600" />
+                          <StickyNote className="w-3.5 h-3.5 text-emerald-500" />
                           <span>Quick Scratchpad</span>
                         </span>
                         {scratchpadSaved && (
-                          <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-1">
+                          <span className="text-[10px] font-bold text-emerald-500 flex items-center gap-1">
                             <Check className="w-3 h-3" /> Saved
                           </span>
                         )}
@@ -1134,12 +1263,13 @@ export const NewTab: React.FC<NewTabProps> = ({
                         }}
                         placeholder="Jot down a quick thought, link, or note..."
                         rows={3}
-                        className="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-emerald-500 resize-none font-sans"
+                        className="w-full p-2.5 rounded-xl border text-xs focus:outline-none focus:border-emerald-500 resize-none font-sans bg-transparent"
+                        style={{ borderColor: 'var(--aksh-border)', color: 'var(--aksh-text)' }}
                       />
                     </div>
 
                     <div className="flex items-center justify-between pt-1">
-                      <span className="text-[10px] text-slate-400">Auto-saved to device</span>
+                      <span className="text-[10px] opacity-60">Auto-saved to device</span>
                       <button
                         onClick={handleSaveScratchpad}
                         disabled={!scratchpadText.trim()}
@@ -1152,17 +1282,23 @@ export const NewTab: React.FC<NewTabProps> = ({
                 </div>
               )}
 
-              {/* 4. AI Daily Intelligence Radar Card (when all or radar) */}
+              {/* 4. AI Daily Intelligence Radar */}
               {(drawerCategory === 'all' || drawerCategory === 'radar') && (
-                <div className="w-full bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs space-y-3">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <div
+                  className="w-full border rounded-2xl p-4 shadow-xs space-y-3"
+                  style={{
+                    backgroundColor: 'var(--aksh-surface)',
+                    borderColor: 'var(--aksh-border)',
+                  }}
+                >
+                  <div className="flex items-center justify-between border-b pb-2.5" style={{ borderColor: 'var(--aksh-border)' }}>
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center font-bold">
-                        <Flame className="w-3.5 h-3.5 text-purple-600" />
+                      <div className="w-6 h-6 rounded-lg bg-purple-500/15 text-purple-500 flex items-center justify-center font-bold">
+                        <Flame className="w-3.5 h-3.5" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold text-slate-800">AI Daily Intelligence Radar</h4>
-                        <p className="text-[10px] text-slate-400">Curated frontier research & technology insights</p>
+                        <h4 className="text-xs font-bold">AI Daily Intelligence Radar</h4>
+                        <p className="text-[10px] opacity-60">Curated frontier research & technology insights</p>
                       </div>
                     </div>
 
@@ -1170,13 +1306,14 @@ export const NewTab: React.FC<NewTabProps> = ({
                       {onSaveAsNote && (
                         <button
                           onClick={handleSaveBriefingToNotes}
-                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg border text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer hover:border-emerald-500"
+                          style={{ borderColor: 'var(--aksh-border)' }}
                           title="Save Daily Briefing to AI Notes"
                         >
                           {briefingSaved ? (
                             <>
-                              <Check className="w-3 h-3 text-emerald-600" />
-                              <span className="text-emerald-600">Saved</span>
+                              <Check className="w-3 h-3 text-emerald-500" />
+                              <span className="text-emerald-500">Saved</span>
                             </>
                           ) : (
                             <>
@@ -1190,47 +1327,44 @@ export const NewTab: React.FC<NewTabProps> = ({
                       <button
                         onClick={handleRefreshBriefing}
                         disabled={isGeneratingBriefing}
-                        className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer disabled:opacity-50"
+                        className="p-1.5 rounded-lg hover:bg-slate-500/10 transition-colors cursor-pointer disabled:opacity-50"
                         title="Generate Fresh Daily Intelligence"
                       >
-                        <RefreshCw className={`w-3.5 h-3.5 ${isGeneratingBriefing ? 'animate-spin text-purple-600' : ''}`} />
+                        <RefreshCw className={`w-3.5 h-3.5 ${isGeneratingBriefing ? 'animate-spin text-purple-500' : ''}`} />
                       </button>
                     </div>
                   </div>
 
-                  {/* Briefing Items Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {briefings.map((b) => (
                       <div
                         key={b.id}
-                        className="p-3 rounded-xl bg-slate-50/80 hover:bg-purple-50/40 border border-slate-200/80 hover:border-purple-200 transition-all flex flex-col justify-between space-y-2 group"
+                        className="p-3 rounded-xl border transition-all flex flex-col justify-between space-y-2 group hover:border-purple-400/60"
+                        style={{
+                          backgroundColor: 'var(--aksh-canvas)',
+                          borderColor: 'var(--aksh-border)',
+                        }}
                       >
                         <div className="space-y-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-semibold text-purple-700 tracking-wide">
-                              {b.tag}
-                            </span>
-                          </div>
-                          <h5 className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug group-hover:text-purple-900 transition-colors">
-                            {b.title}
-                          </h5>
-                          <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">
-                            {b.summary}
-                          </p>
+                          <span className="text-[11px] font-semibold text-purple-500">{b.tag}</span>
+                          <h5 className="text-xs font-bold line-clamp-2 leading-snug">{b.title}</h5>
+                          <p className="text-[11px] opacity-70 line-clamp-2 leading-relaxed">{b.summary}</p>
                         </div>
 
                         <div className="flex items-center gap-1.5 pt-1">
                           <button
                             onClick={() => onOpenResearch(b.query)}
-                            className="flex-1 py-1 px-2 rounded-lg bg-white border border-slate-200 hover:border-purple-300 hover:bg-purple-50 text-[10px] font-semibold text-purple-700 flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                            className="flex-1 py-1 px-2 rounded-lg border text-[10px] font-semibold text-purple-500 flex items-center justify-center gap-1 transition-colors cursor-pointer hover:bg-purple-500/10"
+                            style={{ borderColor: 'var(--aksh-border)' }}
                           >
-                            <Sparkles className="w-3 h-3 text-purple-600" />
+                            <Sparkles className="w-3 h-3" />
                             <span>Deep Research</span>
                           </button>
                           {b.sourceUrl && (
                             <button
                               onClick={() => onNavigate(b.sourceUrl!)}
-                              className="p-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-500 hover:text-slate-800 text-[10px] transition-colors cursor-pointer"
+                              className="p-1 rounded-lg border opacity-75 hover:opacity-100 text-[10px] transition-colors cursor-pointer"
+                              style={{ borderColor: 'var(--aksh-border)' }}
                               title="Open Source"
                             >
                               <ArrowRight className="w-3 h-3" />
@@ -1243,8 +1377,7 @@ export const NewTab: React.FC<NewTabProps> = ({
                 </div>
               )}
 
-              {/* Bottom Quick Collapse Button */}
-              <div className="flex justify-center pt-2">
+              <div className="flex justify-center pt-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -1253,44 +1386,67 @@ export const NewTab: React.FC<NewTabProps> = ({
                       localStorage.setItem('aksh_show_extended_hometab', 'false');
                     } catch {}
                   }}
-                  className="text-xs text-slate-400 hover:text-slate-700 flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-slate-200/60 transition-colors cursor-pointer"
+                  className="text-xs opacity-60 hover:opacity-100 flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-opacity cursor-pointer"
                 >
                   <ChevronUp className="w-3.5 h-3.5" />
-                  <span>Collapse back to neat view</span>
+                  <span>Collapse drawer</span>
                 </button>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
+      </div>
 
-        {/* Discreet Tour & Guide Link */}
+      {/* Subtle Bottom Footer Bar */}
+      <div className="w-full max-w-5xl flex items-center justify-between text-[11px] pb-1" style={{ color: 'var(--aksh-muted)' }}>
+        <button
+          type="button"
+          onClick={() => onNavigate('aksh://readme')}
+          className="hover:underline cursor-pointer"
+        >
+          Architecture Guide
+        </button>
+
         {onOpenTour && (
           <button
+            type="button"
             onClick={onOpenTour}
-            className="text-xs text-slate-400 hover:text-blue-600 flex items-center gap-1.5 transition-colors cursor-pointer pt-1"
+            className="flex items-center gap-1.5 hover:underline cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
             <span>Interactive Browser Guide</span>
           </button>
         )}
 
+        <button
+          type="button"
+          onClick={() => onNavigate('aksh://settings')}
+          className="hover:underline cursor-pointer"
+        >
+          Preferences
+        </button>
       </div>
 
       {/* Add Shortcut Modal */}
       <AnimatePresence>
         {showAddShortcut && (
-          <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 w-full max-w-sm space-y-4"
+              className="rounded-3xl p-6 shadow-2xl border w-full max-w-sm space-y-4"
+              style={{
+                backgroundColor: 'var(--aksh-surface)',
+                borderColor: 'var(--aksh-border)',
+                color: 'var(--aksh-text)',
+              }}
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-bold text-slate-800 text-sm">Add Speed Dial Shortcut</h3>
+                <h3 className="font-bold text-sm">Add Speed Dial Shortcut</h3>
                 <button
                   onClick={() => setShowAddShortcut(false)}
-                  className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
+                  className="p-1 opacity-60 hover:opacity-100 rounded-lg cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1298,26 +1454,28 @@ export const NewTab: React.FC<NewTabProps> = ({
 
               <form onSubmit={handleAddCustomShortcut} className="space-y-3 text-xs">
                 <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">Name</label>
+                  <label className="font-semibold">Name</label>
                   <input
                     type="text"
                     value={newShortcutTitle}
                     onChange={(e) => setNewShortcutTitle(e.target.value)}
                     placeholder="e.g. Hacker News"
                     required
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 text-slate-800"
+                    className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-blue-500 bg-transparent"
+                    style={{ borderColor: 'var(--aksh-border)', color: 'var(--aksh-text)' }}
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-semibold text-slate-700">URL</label>
+                  <label className="font-semibold">URL</label>
                   <input
                     type="text"
                     value={newShortcutUrl}
                     onChange={(e) => setNewShortcutUrl(e.target.value)}
                     placeholder="e.g. news.ycombinator.com"
                     required
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 text-slate-800"
+                    className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-blue-500 bg-transparent"
+                    style={{ borderColor: 'var(--aksh-border)', color: 'var(--aksh-text)' }}
                   />
                 </div>
 
@@ -1325,13 +1483,13 @@ export const NewTab: React.FC<NewTabProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowAddShortcut(false)}
-                    className="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded-xl font-medium"
+                    className="px-3 py-1.5 opacity-75 hover:opacity-100 rounded-xl font-medium cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-xs"
+                    className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-xs cursor-pointer"
                   >
                     Add Shortcut
                   </button>

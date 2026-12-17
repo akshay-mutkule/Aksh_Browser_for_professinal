@@ -3,6 +3,8 @@ import {
   Plus,
   X,
   Volume2,
+  VolumeX,
+  Loader2,
   Pin,
   Globe,
   FileText,
@@ -160,13 +162,13 @@ export const TabBar: React.FC<TabBarProps> = ({
                     tabs: groupTabs,
                   });
                 }}
-                className="flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold text-slate-700 bg-slate-200/90 hover:bg-slate-300 border border-slate-300 shadow-2xs shrink-0 select-none mr-0.5 cursor-pointer transition-colors"
+                className="flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold text-[var(--aksh-text)] bg-[var(--aksh-surface)] hover:bg-[var(--aksh-surface-hover)] border border-[var(--aksh-border)] shadow-2xs shrink-0 select-none mr-0.5 cursor-pointer transition-colors"
                 style={{ borderLeftColor: tab.groupColor || '#3b82f6', borderLeftWidth: 3 }}
                 title={`Manage "${tab.groupName}" tab group (Color, Rename, AI Synthesize)`}
               >
                 <span>{tab.groupName}</span>
-                <span className="text-[9px] px-1 rounded-full bg-slate-300/80 text-slate-600 font-mono">
-                  {tabs.filter((t) => t.groupName === tab.groupName).length}
+                <span className="text-[10px] text-[var(--aksh-muted)] font-mono">
+                  · {tabs.filter((t) => t.groupName === tab.groupName).length}
                 </span>
               </button>
             )}
@@ -181,8 +183,8 @@ export const TabBar: React.FC<TabBarProps> = ({
               }}
               className={`group relative flex items-center gap-2 h-9 px-3 min-w-[120px] max-w-[220px] rounded-t-xl text-xs font-medium cursor-pointer transition-all border-t border-x ${
                 isActive
-                  ? 'bg-white text-slate-900 border-slate-300 shadow-xs'
-                  : 'bg-slate-200/50 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900 border-transparent'
+                  ? 'bg-[var(--aksh-bg)] text-[var(--aksh-text)] border-[var(--aksh-border)] shadow-xs'
+                  : 'bg-[var(--aksh-surface)]/45 text-[var(--aksh-muted)] hover:bg-[var(--aksh-surface-hover)] hover:text-[var(--aksh-text)] border-transparent'
               } ${tab.pinned ? 'min-w-[44px] max-w-[44px] justify-center px-2' : ''}`}
             >
               {/* Loading Spinner or Favicon */}
@@ -201,7 +203,7 @@ export const TabBar: React.FC<TabBarProps> = ({
 
               {/* Sleeping Tab Indicator */}
               {tab.isSleeping && (
-                <span className="text-[9px] px-1 rounded-xs bg-slate-200 dark:bg-slate-700 text-slate-500 font-mono shrink-0" title="Tab sleeping to save RAM">
+                <span className="text-[9px] px-1 rounded-xs bg-[var(--aksh-surface)] border border-[var(--aksh-border)] text-[var(--aksh-muted)] font-mono shrink-0" title="Tab sleeping to save RAM">
                   Zzz
                 </span>
               )}
@@ -209,18 +211,33 @@ export const TabBar: React.FC<TabBarProps> = ({
               {/* Pinned Indicator or Audio or Close Button */}
               <div className="flex items-center gap-0.5 shrink-0">
                 {tab.pinned && (
-                  <Pin className="w-2.5 h-2.5 text-blue-600" />
+                  <Pin className="w-2.5 h-2.5 text-blue-500" />
                 )}
-                {tab.muted === false && (
-                  <Volume2 className="w-3 h-3 text-slate-500" />
+                {typeof tab.muted === 'boolean' && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onMuteTab?.(tab.id);
+                    }}
+                    className="p-0.5 rounded-md hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer"
+                    title={tab.muted ? 'Unmute tab audio' : 'Mute tab audio'}
+                  >
+                    {tab.muted ? (
+                      <VolumeX className="w-3 h-3 text-rose-500" />
+                    ) : (
+                      <Volume2 className="w-3 h-3 text-blue-500" />
+                    )}
+                  </button>
                 )}
                 {!tab.pinned && (
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       onCloseTab(tab.id);
                     }}
-                    className={`p-0.5 rounded-full hover:bg-slate-300 text-slate-500 hover:text-slate-800 transition-colors ${
+                    className={`p-0.5 rounded-md hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer ${
                       isActive ? 'opacity-90' : 'opacity-0 group-hover:opacity-100'
                     }`}
                     title="Close tab (Ctrl+W)"
@@ -237,7 +254,7 @@ export const TabBar: React.FC<TabBarProps> = ({
       {/* New Tab Button */}
       <button
         onClick={onNewTab}
-        className="p-1.5 rounded-lg hover:bg-slate-200/80 text-slate-600 hover:text-slate-900 transition-colors shrink-0 cursor-pointer"
+        className="p-1.5 rounded-lg hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors shrink-0 cursor-pointer"
         title="Open new tab (Ctrl+T)"
       >
         <Plus className="w-4 h-4" />
@@ -250,12 +267,16 @@ export const TabBar: React.FC<TabBarProps> = ({
           disabled={isClustering}
           className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-all shrink-0 cursor-pointer ${
             isClustering
-              ? 'bg-blue-100 text-blue-700 animate-pulse'
-              : 'hover:bg-blue-50 text-blue-600 hover:text-blue-800 border border-transparent hover:border-blue-200'
+              ? 'bg-blue-500/15 text-blue-500 border border-blue-500/30'
+              : 'hover:bg-blue-500/10 text-blue-500 border border-transparent hover:border-blue-500/20'
           }`}
           title="Cluster tabs into semantic workspaces with Gemini"
         >
-          <Layers className="w-3.5 h-3.5 text-blue-600" />
+          {isClustering ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-500" />
+          ) : (
+            <Layers className="w-3.5 h-3.5 text-blue-500" />
+          )}
           <span className="hidden xl:inline">{isClustering ? 'Organizing...' : 'Smart Group'}</span>
         </button>
       )}
@@ -264,10 +285,10 @@ export const TabBar: React.FC<TabBarProps> = ({
       {onOpenTabCosmos && (
         <button
           onClick={onOpenTabCosmos}
-          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 border border-transparent hover:border-indigo-200 transition-all shrink-0 cursor-pointer"
+          className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold text-indigo-500 hover:bg-indigo-500/10 border border-transparent hover:border-indigo-500/20 transition-all shrink-0 cursor-pointer"
           title="Open Tab Cosmos: 2D Spatial & Semantic Graph"
         >
-          <Orbit className="w-3.5 h-3.5 text-indigo-600" />
+          <Orbit className="w-3.5 h-3.5 text-indigo-500" />
           <span className="hidden xl:inline">Cosmos</span>
         </button>
       )}

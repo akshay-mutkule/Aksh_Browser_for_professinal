@@ -28,7 +28,9 @@ import {
   Workflow,
   Scale,
   Mic,
-  History
+  History,
+  Clock,
+  Headphones
 } from 'lucide-react';
 import { Tab, NeuralMemoryItem, AIModelId } from '../../types';
 import { sendAIChat } from '../../services/api';
@@ -166,53 +168,53 @@ export const NeuralIslandHUD: React.FC<NeuralIslandHUDProps> = ({
         className="pointer-events-auto"
       >
         {!isOpen ? (
-          /* COLLAPSED CAPSULE HUD */
+          /* COLLAPSED FLOATING NEURAL DOCK */
           <div
             onClick={onToggleOpen}
-            className="group flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-slate-900/90 hover:bg-slate-950 text-white shadow-xl backdrop-blur-xl border border-indigo-500/30 hover:border-indigo-400/60 transition-all cursor-pointer ring-1 ring-white/10"
+            className="group flex items-center gap-2.5 px-3 py-1.5 rounded-2xl bg-slate-900/92 hover:bg-slate-950 text-white shadow-xl backdrop-blur-xl border border-indigo-500/30 hover:border-indigo-400/60 transition-all cursor-pointer ring-1 ring-white/10"
           >
-            {/* Pulsing AI Neural Core */}
+            {/* AI Neural Core */}
             <div className="flex items-center gap-1.5 text-xs font-semibold text-cyan-300">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
-              </span>
               <BrainCircuit className="w-3.5 h-3.5 text-cyan-400" />
-              <span className="font-mono text-[11px] tracking-tight hidden sm:inline">AI 3.7 HUD</span>
+              <span className="font-mono text-[11px] tracking-tight hidden sm:inline">Neural HUD</span>
             </div>
 
             <div className="w-px h-3.5 bg-slate-700/80" />
 
-            {/* Shield & Reading Signals */}
-            <div className="flex items-center gap-2 text-[11px] text-slate-300">
+            {/* Truthful Connection & Reading Signals */}
+            <div className="flex items-center gap-2.5 text-[11px] text-slate-300">
               <span className="flex items-center gap-1 text-emerald-400 font-medium">
                 <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                <span className="hidden md:inline font-mono text-[10px]">KYBER-768</span>
+                <span className="hidden md:inline font-mono text-[10px]">
+                  {activeTab?.url?.startsWith('https://') ? 'HTTPS' : activeTab?.contentType === 'pdf' ? 'PDF' : 'Protected'}
+                </span>
               </span>
 
               {wordCount > 0 && (
-                <span className="text-slate-400 hidden sm:inline font-mono text-[10px]">
-                  ⏱️ {readingTime}m
+                <span className="flex items-center gap-1 text-slate-400 hidden sm:inline-flex font-mono text-[10px]">
+                  <Clock className="w-3 h-3 text-slate-400" />
+                  <span>{readingTime} min read</span>
                 </span>
               )}
 
               {isAmbientPlaying && (
-                <span className="flex items-center gap-1 text-purple-300 animate-pulse font-mono text-[10px]">
-                  🎧 Lo-Fi
+                <span className="flex items-center gap-1 text-purple-300 font-mono text-[10px]">
+                  <Headphones className="w-3 h-3 text-purple-400" />
+                  <span>Focus Audio</span>
                 </span>
               )}
             </div>
 
             <div className="w-px h-3.5 bg-slate-700/80" />
 
-            {/* Quick Micro Action Pills */}
+            {/* Quick Micro Actions */}
             <div
               className="flex items-center gap-1"
               onClick={(e) => e.stopPropagation()}
             >
               <button
                 onClick={onTriggerAiSummary}
-                className="px-2 py-0.5 rounded-full bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-300 hover:text-indigo-200 text-[10px] font-semibold transition-colors cursor-pointer flex items-center gap-1 border border-indigo-500/30"
+                className="px-2 py-0.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-300 hover:text-indigo-200 text-[10px] font-semibold transition-colors cursor-pointer flex items-center gap-1 border border-indigo-500/30"
                 title="Instant AI Executive Summary"
               >
                 <Zap className="w-2.5 h-2.5 text-indigo-400" />
@@ -221,7 +223,7 @@ export const NeuralIslandHUD: React.FC<NeuralIslandHUDProps> = ({
 
               <button
                 onClick={onTriggerSpeech}
-                className="p-1 rounded-full hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                className="p-1 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
                 title="Audio Podcast Briefing"
               >
                 <Volume2 className="w-3 h-3 text-emerald-400" />
@@ -229,7 +231,7 @@ export const NeuralIslandHUD: React.FC<NeuralIslandHUDProps> = ({
 
               <button
                 onClick={() => onOpenInternalView('tools')}
-                className="p-1 rounded-full hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                className="p-1 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
                 title="Micro-Tool Studio"
               >
                 <Wrench className="w-3 h-3 text-cyan-400" />
@@ -237,7 +239,7 @@ export const NeuralIslandHUD: React.FC<NeuralIslandHUDProps> = ({
 
               <button
                 onClick={() => onOpenInternalView('network')}
-                className="p-1 rounded-full hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                className="p-1 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition-colors cursor-pointer"
                 title="Network Radar & Proxy"
               >
                 <Radio className="w-3 h-3 text-amber-400" />
@@ -245,7 +247,7 @@ export const NeuralIslandHUD: React.FC<NeuralIslandHUDProps> = ({
 
               <button
                 onClick={handleSaveToVault}
-                className={`p-1 rounded-full transition-colors cursor-pointer ${
+                className={`p-1 rounded-lg transition-colors cursor-pointer ${
                   vaultSaved ? 'bg-emerald-500/30 text-emerald-300' : 'hover:bg-slate-800 text-slate-300 hover:text-white'
                 }`}
                 title="Save to Neural Vault"
@@ -256,7 +258,7 @@ export const NeuralIslandHUD: React.FC<NeuralIslandHUDProps> = ({
               {onToggleVoiceHud && (
                 <button
                   onClick={onToggleVoiceHud}
-                  className="p-1 rounded-full hover:bg-slate-800 text-slate-300 hover:text-rose-400 transition-colors cursor-pointer"
+                  className="p-1 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-rose-400 transition-colors cursor-pointer"
                   title="Hands-Free Voice Co-Pilot (Alt+V)"
                 >
                   <Mic className="w-3 h-3 text-rose-400" />
@@ -266,7 +268,7 @@ export const NeuralIslandHUD: React.FC<NeuralIslandHUDProps> = ({
               {onToggleOmniTerminal && (
                 <button
                   onClick={onToggleOmniTerminal}
-                  className="p-1 rounded-full hover:bg-slate-800 text-slate-300 hover:text-emerald-400 transition-colors cursor-pointer"
+                  className="p-1 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-emerald-400 transition-colors cursor-pointer"
                   title="Omni Terminal Shell (~)"
                 >
                   <Terminal className="w-3 h-3 text-emerald-400" />
@@ -300,9 +302,9 @@ export const NeuralIslandHUD: React.FC<NeuralIslandHUDProps> = ({
               </div>
 
               <div className="flex items-center gap-1.5">
-                <span className="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-400 hidden sm:inline">
+                <kbd className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-400 hidden sm:inline">
                   Ctrl+I
-                </span>
+                </kbd>
                 <button
                   onClick={onToggleOpen}
                   className="p-1.5 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
@@ -420,7 +422,7 @@ export const NeuralIslandHUD: React.FC<NeuralIslandHUDProps> = ({
                 className="p-2.5 rounded-2xl bg-indigo-950/40 hover:bg-indigo-900/50 border border-indigo-700/30 text-left transition-all cursor-pointer group hover:scale-[1.02]"
               >
                 <div className="flex items-center justify-between mb-1">
-                  <Zap className="w-4 h-4 text-indigo-400 group-hover:animate-pulse" />
+                  <Zap className="w-4 h-4 text-indigo-400 group-hover:scale-110 transition-transform" />
                   <span className="text-[9px] font-mono text-indigo-400 font-bold">TLDR</span>
                 </div>
                 <div className="text-[11px] font-semibold text-slate-200">Executive Brief</div>
@@ -622,7 +624,7 @@ export const NeuralIslandHUD: React.FC<NeuralIslandHUDProps> = ({
               <div className="flex items-center gap-3">
                 <span>Words: <strong className="text-slate-300 font-mono">{wordCount}</strong></span>
                 <span>Reading Time: <strong className="text-slate-300 font-mono">~{readingTime} min</strong></span>
-                <span className="text-emerald-400 font-medium">Kyber-768 Shielded</span>
+                <span className="text-emerald-400 font-medium">Sandbox Active</span>
               </div>
               <button
                 onClick={() => {
