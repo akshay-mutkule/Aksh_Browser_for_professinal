@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   Columns,
   X,
@@ -18,7 +18,12 @@ import {
   ArrowLeftRight,
   Compass,
   BrainCircuit,
-  Wrench
+  Wrench,
+  Palette,
+  Workflow,
+  Code2,
+  Webhook,
+  Network
 } from 'lucide-react';
 import { Tab, PageContentType } from '../../types';
 import { synthesizeCrossTabs } from '../../services/api';
@@ -54,6 +59,38 @@ export const SplitScreenContainer: React.FC<SplitScreenContainerProps> = ({
   const [synthesisResult, setSynthesisResult] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [mobileActivePane, setMobileActivePane] = useState<'left' | 'right'>('left');
+  const [isDragging, setIsDragging] = useState(false);
+  const splitContainerRef = useRef<HTMLDivElement>(null);
+
+  const handlePointerMove = useCallback(
+    (e: PointerEvent) => {
+      if (!splitContainerRef.current) return;
+      const rect = splitContainerRef.current.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const rawPct = ((e.clientX - rect.left) / rect.width) * 100;
+      const clamped = Math.max(20, Math.min(80, Math.round(rawPct)));
+      onRatioChange(clamped);
+    },
+    [onRatioChange]
+  );
+
+  const handlePointerUp = useCallback(() => {
+    setIsDragging(false);
+  }, []);
+
+  useEffect(() => {
+    if (!isDragging) return;
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+  }, [isDragging, handlePointerMove, handlePointerUp]);
 
   const handleCrossTabSynthesis = async () => {
     if (!leftTab || !rightTab) return;
@@ -91,16 +128,16 @@ export const SplitScreenContainer: React.FC<SplitScreenContainerProps> = ({
   };
 
   return (
-    <div className="h-full flex flex-col overflow-hidden bg-slate-50 relative">
+    <div className="h-full flex flex-col overflow-hidden bg-[var(--aksh-bg)] relative">
       {/* Mobile Header Switcher (Visible only on screens < md) */}
-      <div className="md:hidden h-10 px-3 bg-white border-b border-slate-200 flex items-center justify-between text-xs shrink-0 shadow-2xs z-20">
-        <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl border border-slate-200">
+      <div className="md:hidden h-10 px-3 bg-[var(--aksh-chrome)] border-b border-[var(--aksh-border)] flex items-center justify-between text-xs shrink-0 shadow-2xs z-20">
+        <div className="flex items-center gap-1 bg-[var(--aksh-surface)] p-0.5 rounded-xl border border-[var(--aksh-border)]">
           <button
             onClick={() => setMobileActivePane('left')}
             className={`px-3 py-1 rounded-lg font-bold text-xs transition-all cursor-pointer ${
               mobileActivePane === 'left'
                 ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                : 'text-[var(--aksh-muted)] hover:text-[var(--aksh-text)]'
             }`}
           >
             Pane 1: {leftTab?.title?.slice(0, 10) || 'Left'}
@@ -144,40 +181,55 @@ export const SplitScreenContainer: React.FC<SplitScreenContainerProps> = ({
       </div>
 
       {/* Desktop Side-by-Side Dual Pane Container (Hidden on < md, flex on md+) */}
-      <div className="hidden md:flex flex-1 h-full overflow-hidden">
+      <div ref={splitContainerRef} className="hidden md:flex flex-1 h-full overflow-hidden">
         {/* Left Viewport Pane */}
         <div
           style={{ width: `${ratio}%` }}
-          className="h-full border-r border-slate-200 flex flex-col overflow-hidden relative"
+          className={`h-full border-r border-[var(--aksh-border)] flex flex-col overflow-hidden relative ${isDragging ? 'pointer-events-none' : ''}`}
         >
-          <div className="h-8 px-3.5 bg-white border-b border-slate-200 flex items-center justify-between text-xs text-slate-600 shrink-0 shadow-2xs">
+          <div className="h-8 px-3.5 bg-[var(--aksh-chrome)] border-b border-[var(--aksh-border)] flex items-center justify-between text-xs text-[var(--aksh-muted)] shrink-0">
             <div className="flex items-center gap-2 truncate">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
-              <span className="font-bold text-slate-900 truncate">{leftTab?.title || 'Primary Pane'}</span>
+              <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />
+              <span className="font-bold text-[var(--aksh-text)] truncate">{leftTab?.title || 'Primary Pane'}</span>
             </div>
-            <span className="text-[11px] font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded">Left ({ratio}%)</span>
+            <span className="text-[11px] font-mono text-[var(--aksh-muted)]">Left · {ratio}%</span>
           </div>
           <div className="flex-1 overflow-hidden">{renderTabContent(leftTab)}</div>
         </div>
 
-        {/* Center Resizer & Controls Bar */}
-        <div className="w-2 hover:w-2.5 bg-slate-200 hover:bg-blue-600 transition-all flex flex-col items-center justify-center cursor-col-resize z-20 group">
-          <div className="w-1 h-8 rounded-full bg-slate-400 group-hover:bg-white" />
+        {/* Interactive Draggable Center Resizer */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-valuenow={ratio}
+          aria-valuemin={20}
+          aria-valuemax={80}
+          onPointerDown={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDoubleClick={() => onRatioChange(50)}
+          title="Drag to resize panes (Double-click to reset 50/50)"
+          className={`w-2 transition-colors flex flex-col items-center justify-center cursor-col-resize z-20 group shrink-0 border-x border-[var(--aksh-border)] ${
+            isDragging ? 'bg-blue-600' : 'bg-[var(--aksh-chrome)] hover:bg-blue-500/80'
+          }`}
+        >
+          <div className={`w-0.5 h-10 rounded-full transition-colors ${isDragging ? 'bg-white' : 'bg-[var(--aksh-muted)]/50 group-hover:bg-white'}`} />
         </div>
 
         {/* Right Viewport Pane */}
         <div
           style={{ width: `${100 - ratio}%` }}
-          className="h-full flex flex-col overflow-hidden relative"
+          className={`h-full flex flex-col overflow-hidden relative ${isDragging ? 'pointer-events-none' : ''}`}
         >
           {/* Right Pane Control Header */}
-          <div className="h-8 px-3.5 bg-white border-b border-slate-200 flex items-center justify-between text-xs text-slate-600 shrink-0 shadow-2xs">
-            <div className="flex items-center gap-2 truncate">
-              <span className="w-2.5 h-2.5 rounded-full bg-indigo-600" />
+          <div className="h-8 px-3 bg-[var(--aksh-chrome)] border-b border-[var(--aksh-border)] flex items-center justify-between gap-2 text-xs text-[var(--aksh-muted)] shrink-0">
+            <div className="flex items-center gap-2 truncate min-w-0">
+              <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
               <select
                 value={rightTab?.id || ''}
                 onChange={(e) => onSelectRightTab(e.target.value)}
-                className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-0.5 text-xs text-slate-900 focus:outline-none focus:border-blue-500 cursor-pointer truncate max-w-[160px] font-medium shadow-2xs"
+                className="bg-[var(--aksh-surface)] border border-[var(--aksh-border)] rounded-lg px-2 py-0.5 text-xs text-[var(--aksh-text)] focus:outline-none focus:border-blue-500 cursor-pointer truncate max-w-[160px] font-medium"
               >
                 {allTabs
                   .filter((t) => t.id !== leftTab?.id)
@@ -190,73 +242,40 @@ export const SplitScreenContainer: React.FC<SplitScreenContainerProps> = ({
 
               {/* Quick Companion Shortcuts */}
               {onOpenCompanion && (
-                <div className="hidden lg:flex items-center gap-1 pl-1 border-l border-slate-200 text-[11px]">
-                  <button
-                    onClick={() => onOpenCompanion('canvas')}
-                    className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer"
-                    title="Open Spatial Knowledge Canvas in this pane"
-                  >
-                    🎨 Canvas
-                  </button>
-                  <button
-                    onClick={() => onOpenCompanion('matrix')}
-                    className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer"
-                    title="Open Multi-Model Matrix in this pane"
-                  >
-                    ⚖️ Matrix
-                  </button>
-                  <button
-                    onClick={() => onOpenCompanion('workflows')}
-                    className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer"
-                    title="Open Workflow Automation Studio in this pane"
-                  >
-                    ⚡ Pipeline
-                  </button>
-                  <button
-                    onClick={() => onOpenCompanion('sandbox')}
-                    className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer"
-                    title="Open AI Code Sandbox & Compiler in this pane"
-                  >
-                    💻 Sandbox
-                  </button>
-                  <button
-                    onClick={() => onOpenCompanion('apibuilder')}
-                    className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer"
-                    title="Open Instant API Generator in this pane"
-                  >
-                    🔌 API
-                  </button>
-                  <button
-                    onClick={() => onOpenCompanion('notes')}
-                    className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer"
-                    title="Open AI Notes in this pane"
-                  >
-                    📝 Notes
-                  </button>
-                  <button
-                    onClick={() => onOpenCompanion('mindmap')}
-                    className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer"
-                    title="Open Concept Mindmap in this pane"
-                  >
-                    🧠 Mindmap
-                  </button>
-                  <button
-                    onClick={() => onOpenCompanion('research')}
-                    className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium cursor-pointer"
-                    title="Open Deep Research in this pane"
-                  >
-                    ⚡ Research
-                  </button>
+                <div className="hidden lg:flex items-center gap-1 pl-2 border-l border-[var(--aksh-border)] text-[11px]">
+                  {[
+                    { id: 'canvas', label: 'Canvas', icon: Palette, title: 'Open Spatial Knowledge Canvas' },
+                    { id: 'matrix', label: 'Matrix', icon: Scale, title: 'Open Multi-Model Matrix' },
+                    { id: 'workflows', label: 'Pipeline', icon: Workflow, title: 'Open Workflow Automation Studio' },
+                    { id: 'sandbox', label: 'Sandbox', icon: Code2, title: 'Open Code Sandbox' },
+                    { id: 'apibuilder', label: 'API', icon: Webhook, title: 'Open API Builder' },
+                    { id: 'notes', label: 'Notes', icon: StickyNote, title: 'Open AI Notes' },
+                    { id: 'mindmap', label: 'Map', icon: Network, title: 'Open Concept Mindmap' },
+                    { id: 'research', label: 'Research', icon: Zap, title: 'Open Deep Research' },
+                  ].map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        onClick={() => onOpenCompanion(item.id)}
+                        className="flex items-center gap-1 px-1.5 py-0.5 rounded-md hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] font-medium cursor-pointer transition-colors"
+                        title={item.title}
+                      >
+                        <Icon className="w-3 h-3 shrink-0" />
+                        <span className="hidden 2xl:inline">{item.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 shrink-0">
               {/* Swap Panes Button */}
               {onSwapPanes && (
                 <button
                   onClick={onSwapPanes}
-                  className="p-1 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                  className="p-1 rounded-lg hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer"
                   title="Swap Left and Right Panes"
                 >
                   <ArrowLeftRight className="w-3.5 h-3.5" />
@@ -267,45 +286,38 @@ export const SplitScreenContainer: React.FC<SplitScreenContainerProps> = ({
               <button
                 onClick={handleCrossTabSynthesis}
                 disabled={isSynthesizing || !leftTab || !rightTab}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition-all shadow-2xs cursor-pointer disabled:opacity-50"
+                className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-500 border border-indigo-500/25 text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50"
                 title="Compare and synthesize both tabs side-by-side using Gemini"
               >
-                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-                <span>{isSynthesizing ? 'Synthesizing...' : 'AI Compare'}</span>
+                <Sparkles className="w-3 h-3" />
+                <span>{isSynthesizing ? 'Synthesizing...' : 'Compare'}</span>
               </button>
 
               {/* Quick Ratio Toggles */}
-              <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
-                <button
-                  onClick={() => onRatioChange(30)}
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors ${ratio === 30 ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
-                  title="30% Left / 70% Right"
-                >
-                  30/70
-                </button>
-                <button
-                  onClick={() => onRatioChange(50)}
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors ${ratio === 50 ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
-                  title="50% / 50% Even Split"
-                >
-                  50/50
-                </button>
-                <button
-                  onClick={() => onRatioChange(70)}
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors ${ratio === 70 ? 'bg-blue-600 text-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'}`}
-                  title="70% Left / 30% Right"
-                >
-                  70/30
-                </button>
+              <div className="flex items-center gap-0.5 bg-[var(--aksh-surface)] p-0.5 rounded-lg border border-[var(--aksh-border)]">
+                {[30, 50, 70].map((val) => (
+                  <button
+                    key={val}
+                    onClick={() => onRatioChange(val)}
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer transition-colors ${
+                      ratio === val
+                        ? 'bg-blue-600 text-white shadow-2xs'
+                        : 'text-[var(--aksh-muted)] hover:text-[var(--aksh-text)]'
+                    }`}
+                    title={`${val}% Left / ${100 - val}% Right`}
+                  >
+                    {val}/{100 - val}
+                  </button>
+                ))}
               </div>
 
               {/* Close Split Screen */}
               <button
                 onClick={onCloseSplitScreen}
-                className="p-1 rounded-lg hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
+                className="p-1 rounded-lg hover:bg-rose-500/15 text-[var(--aksh-muted)] hover:text-rose-500 transition-colors cursor-pointer"
                 title="Exit Split-Screen Mode"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
@@ -317,24 +329,24 @@ export const SplitScreenContainer: React.FC<SplitScreenContainerProps> = ({
 
       {/* Floating AI Cross-Tab Comparative Synthesis Modal Overlay */}
       {synthesisResult && (
-        <div className="absolute inset-x-8 bottom-6 top-16 bg-white/98 border border-slate-300 rounded-2xl shadow-2xl z-30 flex flex-col overflow-hidden backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
-          <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div className="absolute inset-x-8 bottom-6 top-16 bg-[var(--aksh-surface)] border border-[var(--aksh-border)] rounded-2xl shadow-2xl z-30 flex flex-col overflow-hidden backdrop-blur-md animate-in fade-in zoom-in-95 duration-200">
+          <div className="p-4 bg-[var(--aksh-chrome)] border-b border-[var(--aksh-border)] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 font-bold">
+              <div className="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center text-indigo-500 font-bold">
                 <Scale className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">AI Cross-Tab Comparative Synthesis</h3>
-                <p className="text-xs text-slate-500">Gemini 3.7 Flash dual-source intelligence analysis</p>
+                <h3 className="font-display text-sm font-bold text-[var(--aksh-text)]">AI Cross-Tab Comparative Synthesis</h3>
+                <p className="text-xs text-[var(--aksh-muted)]">Dual-source intelligence comparison</p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
               <button
                 onClick={handleCopy}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-2xs cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--aksh-surface)] border border-[var(--aksh-border)] hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-text)] text-xs font-semibold cursor-pointer"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
 
@@ -348,7 +360,7 @@ export const SplitScreenContainer: React.FC<SplitScreenContainerProps> = ({
                     );
                     setSynthesisResult(null);
                   }}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-700 text-xs font-semibold shadow-2xs cursor-pointer"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500/15 border border-blue-500/25 hover:bg-blue-500/25 text-blue-500 text-xs font-semibold cursor-pointer"
                 >
                   <StickyNote className="w-3.5 h-3.5" />
                   <span>Save to Notes</span>
@@ -357,14 +369,14 @@ export const SplitScreenContainer: React.FC<SplitScreenContainerProps> = ({
 
               <button
                 onClick={() => setSynthesisResult(null)}
-                className="p-1.5 rounded-xl hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+                className="p-1.5 rounded-xl hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-6 text-sm text-slate-800 space-y-4 select-text leading-relaxed whitespace-pre-wrap">
+          <div className="flex-1 overflow-y-auto p-6 text-sm text-[var(--aksh-text)] space-y-4 select-text leading-relaxed whitespace-pre-wrap">
             {synthesisResult}
           </div>
         </div>

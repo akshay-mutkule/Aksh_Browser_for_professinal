@@ -74,18 +74,18 @@ export const ExtensionsPopover: React.FC<ExtensionsPopoverProps> = ({
   return (
     <div
       ref={popoverRef}
-      className="absolute right-0 top-full mt-2 w-80 bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 overflow-hidden text-xs select-none animate-in fade-in zoom-in-95 duration-100"
+      className="absolute right-0 top-full mt-2 w-80 bg-[var(--aksh-surface)] border border-[var(--aksh-border)] rounded-2xl shadow-2xl z-50 overflow-hidden text-xs text-[var(--aksh-text)] select-none animate-in fade-in zoom-in-95 duration-100"
     >
       {/* Header */}
-      <div className="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+      <div className="p-3 bg-[var(--aksh-chrome)] border-b border-[var(--aksh-border)] flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="p-1 rounded-lg bg-indigo-100 text-indigo-700">
+          <div className="p-1.5 rounded-lg bg-indigo-500/15 text-indigo-500">
             <Puzzle className="w-4 h-4" />
           </div>
           <div>
-            <div className="font-bold text-slate-900">Active Extensions</div>
-            <div className="text-[10px] text-slate-500">
-              {extensions.filter((e) => e.enabled).length} of {extensions.length} active
+            <div className="font-bold text-[var(--aksh-text)]">Active Extensions</div>
+            <div className="text-[10px] text-[var(--aksh-muted)] font-mono">
+              {extensions.filter((e) => e.enabled).length} of {extensions.length} enabled
             </div>
           </div>
         </div>
@@ -95,7 +95,7 @@ export const ExtensionsPopover: React.FC<ExtensionsPopoverProps> = ({
             onClose();
             onOpenExtensionsManager();
           }}
-          className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+          className="p-1.5 text-[var(--aksh-muted)] hover:text-indigo-500 hover:bg-[var(--aksh-surface-hover)] rounded-lg transition-colors cursor-pointer"
           title="Manage Extensions & Store"
         >
           <Settings className="w-4 h-4" />
@@ -103,31 +103,31 @@ export const ExtensionsPopover: React.FC<ExtensionsPopoverProps> = ({
       </div>
 
       {/* Extension Items */}
-      <div className="max-h-80 overflow-y-auto divide-y divide-slate-100 p-1">
+      <div className="max-h-80 overflow-y-auto divide-y divide-[var(--aksh-border)] p-1">
         {extensions.map((ext) => (
           <div
             key={ext.id}
             className={`p-2.5 rounded-xl transition-colors flex items-center justify-between gap-3 ${
-              ext.enabled ? 'hover:bg-slate-50' : 'opacity-50 hover:bg-slate-50/50'
+              ext.enabled ? 'hover:bg-[var(--aksh-surface-hover)]' : 'opacity-55 hover:bg-[var(--aksh-surface-hover)]/50'
             }`}
           >
             <div
               className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer"
               onClick={() => onTriggerExtensionAction && onTriggerExtensionAction(ext.id)}
             >
-              <div className="p-1.5 rounded-lg bg-slate-100 shrink-0">
+              <div className="p-1.5 rounded-lg bg-[var(--aksh-chrome)] border border-[var(--aksh-border)] shrink-0">
                 {getIcon(ext.icon)}
               </div>
               <div className="min-w-0">
-                <div className="font-semibold text-slate-900 truncate flex items-center gap-1.5">
+                <div className="font-semibold text-[var(--aksh-text)] truncate flex items-center gap-1.5">
                   <span className="truncate">{ext.name}</span>
                 </div>
                 {ext.actionLabel && ext.enabled ? (
-                  <div className="text-[10px] text-indigo-600 font-medium">
+                  <div className="text-[10px] text-indigo-500 font-medium">
                     {ext.actionLabel}
                   </div>
                 ) : (
-                  <div className="text-[10px] text-slate-400 capitalize">{ext.category}</div>
+                  <div className="text-[10px] text-[var(--aksh-muted)] capitalize">{ext.category}</div>
                 )}
               </div>
             </div>
@@ -140,21 +140,21 @@ export const ExtensionsPopover: React.FC<ExtensionsPopoverProps> = ({
                 onChange={() => onToggleExtension(ext.id)}
                 className="sr-only peer"
               />
-              <div className="w-8 h-4 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-indigo-600"></div>
+              <div className="w-8 h-4 bg-slate-500/30 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-indigo-600"></div>
             </label>
           </div>
         ))}
       </div>
 
       {/* Footer */}
-      <div className="p-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px]">
-        <span className="text-slate-500">Need more tools?</span>
+      <div className="p-2.5 bg-[var(--aksh-chrome)] border-t border-[var(--aksh-border)] flex items-center justify-between text-[11px]">
+        <span className="text-[var(--aksh-muted)]">Need more tools?</span>
         <button
           onClick={() => {
             onClose();
             onOpenExtensionsManager();
           }}
-          className="text-indigo-600 hover:text-indigo-700 font-bold flex items-center gap-1 cursor-pointer"
+          className="text-indigo-500 hover:underline font-bold flex items-center gap-1 cursor-pointer"
         >
           <span>Open Extension Store</span>
           <ExternalLink className="w-3 h-3" />

@@ -3,6 +3,8 @@ import {
   Plus,
   X,
   Volume2,
+  VolumeX,
+  Loader2,
   Pin,
   Globe,
   FileText,
@@ -159,11 +161,11 @@ export const VerticalTabBar: React.FC<VerticalTabBarProps> = ({
 
   if (isCollapsed) {
     return (
-      <aside className="w-14 bg-slate-50 border-r border-slate-200 flex flex-col items-center py-2.5 z-20 shrink-0 select-none">
+      <aside className="w-14 bg-[var(--aksh-chrome)] border-r border-[var(--aksh-border)] flex flex-col items-center py-2.5 z-20 shrink-0 select-none transition-colors">
         {/* Expand button */}
         <button
           onClick={onToggleCollapse}
-          className="p-2 rounded-xl text-slate-500 hover:bg-slate-200/80 hover:text-slate-800 transition-colors cursor-pointer mb-2"
+          className="p-2 rounded-xl text-[var(--aksh-muted)] hover:bg-[var(--aksh-surface-hover)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer mb-2"
           title="Expand Vertical Tabs Sidebar"
         >
           <ChevronRight className="w-4 h-4" />
@@ -178,7 +180,7 @@ export const VerticalTabBar: React.FC<VerticalTabBarProps> = ({
           <Plus className="w-4 h-4" />
         </button>
 
-        <div className="w-8 h-px bg-slate-200 mb-2" />
+        <div className="w-8 h-px bg-[var(--aksh-border)] mb-2" />
 
         {/* Pinned & Active tab icons */}
         <div className="flex-1 w-full overflow-y-auto scrollbar-none flex flex-col items-center gap-1.5 px-1.5">
@@ -190,14 +192,14 @@ export const VerticalTabBar: React.FC<VerticalTabBarProps> = ({
                 onClick={() => onSelectTab(tab.id)}
                 className={`relative w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-white shadow-xs border border-slate-300 ring-2 ring-blue-500/20'
-                    : 'hover:bg-slate-200/70 text-slate-600'
+                    ? 'bg-[var(--aksh-surface)] shadow-xs border border-[var(--aksh-border)] ring-2 ring-blue-500/25'
+                    : 'hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)]'
                 }`}
                 title={tab.title}
               >
                 {getTabIcon(tab)}
                 {tab.pinned && (
-                  <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-blue-600" />
+                  <div className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-blue-500" />
                 )}
               </button>
             );
@@ -208,20 +210,21 @@ export const VerticalTabBar: React.FC<VerticalTabBarProps> = ({
   }
 
   return (
-    <aside className="w-64 bg-slate-50/95 border-r border-slate-200 flex flex-col z-20 shrink-0 select-none">
+    <aside className="w-64 bg-[var(--aksh-chrome)] text-[var(--aksh-text)] border-r border-[var(--aksh-border)] flex flex-col z-20 shrink-0 select-none transition-colors">
       {/* Top Header: Collapse button, Workspace title, and New Tab */}
-      <div className="p-3 border-b border-slate-200 flex items-center justify-between">
+      <div className="p-3 border-b border-[var(--aksh-border)] flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-5 h-5 rounded-md bg-blue-600 flex items-center justify-center text-white text-[10px] font-black">
             A
           </div>
-          <span className="text-xs font-bold text-slate-900 tracking-tight">Aksh Vertical Tabs</span>
+          <span className="font-display text-xs font-bold text-[var(--aksh-text)] tracking-tight">Vertical Tabs</span>
+          <span className="text-[10px] font-mono text-[var(--aksh-muted)]">{tabs.length}</span>
         </div>
 
         <div className="flex items-center gap-1">
           <button
             onClick={onNewTab}
-            className="p-1 rounded-lg hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+            className="p-1 rounded-lg hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer"
             title="Open New Tab (Ctrl+T)"
           >
             <Plus className="w-4 h-4" />
@@ -229,7 +232,7 @@ export const VerticalTabBar: React.FC<VerticalTabBarProps> = ({
           {onToggleCollapse && (
             <button
               onClick={onToggleCollapse}
-              className="p-1 rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+              className="p-1 rounded-lg hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer"
               title="Collapse sidebar"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -240,8 +243,8 @@ export const VerticalTabBar: React.FC<VerticalTabBarProps> = ({
 
       {/* Pinned Tabs Shelf (if any) */}
       {pinnedTabs.length > 0 && (
-        <div className="px-3 pt-2.5 pb-2 border-b border-slate-200/80">
-          <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+        <div className="px-3 pt-2.5 pb-2 border-b border-[var(--aksh-border)]">
+          <div className="text-[10px] font-bold text-[var(--aksh-muted)] uppercase tracking-wider mb-1.5">
             Pinned Apps
           </div>
           <div className="grid grid-cols-4 gap-1">
@@ -253,13 +256,13 @@ export const VerticalTabBar: React.FC<VerticalTabBarProps> = ({
                   onClick={() => onSelectTab(tab.id)}
                   className={`flex flex-col items-center justify-center p-1.5 rounded-xl transition-all cursor-pointer ${
                     isActive
-                      ? 'bg-white border border-slate-300 shadow-2xs ring-1 ring-blue-500/30'
-                      : 'hover:bg-slate-200/70 text-slate-600'
+                      ? 'bg-[var(--aksh-surface)] border border-[var(--aksh-border)] shadow-2xs ring-1 ring-blue-500/30'
+                      : 'hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)]'
                   }`}
                   title={tab.title}
                 >
                   {getTabIcon(tab)}
-                  <span className="text-[9px] truncate w-full text-center mt-0.5 font-medium">
+                  <span className="text-[9px] truncate w-full text-center mt-0.5 font-medium text-[var(--aksh-text)]">
                     {tab.title.slice(0, 7)}
                   </span>
                 </button>
@@ -270,13 +273,13 @@ export const VerticalTabBar: React.FC<VerticalTabBarProps> = ({
       )}
 
       {/* Workspaces & Filter */}
-      <div className="px-3 py-2 space-y-2 border-b border-slate-200/80">
-        {/* Workspace Pills */}
-        <div className="flex items-center gap-1 bg-slate-200/70 p-0.5 rounded-lg text-[11px] font-semibold text-slate-600">
+      <div className="px-3 py-2 space-y-2 border-b border-[var(--aksh-border)]">
+        {/* Segmented Workspace Filter */}
+        <div className="flex items-center gap-1 bg-[var(--aksh-surface)] border border-[var(--aksh-border)] p-0.5 rounded-lg text-[11px] font-semibold text-[var(--aksh-muted)]">
           <button
             onClick={() => setActiveWorkspace('all')}
             className={`flex-1 py-1 rounded-md transition-all text-center cursor-pointer ${
-              activeWorkspace === 'all' ? 'bg-white text-slate-900 shadow-2xs' : 'hover:text-slate-900'
+              activeWorkspace === 'all' ? 'bg-blue-600 text-white shadow-2xs' : 'hover:text-[var(--aksh-text)]'
             }`}
           >
             All ({tabs.length})
@@ -284,7 +287,7 @@ export const VerticalTabBar: React.FC<VerticalTabBarProps> = ({
           <button
             onClick={() => setActiveWorkspace('research')}
             className={`flex-1 py-1 rounded-md transition-all text-center cursor-pointer ${
-              activeWorkspace === 'research' ? 'bg-white text-slate-900 shadow-2xs' : 'hover:text-slate-900'
+              activeWorkspace === 'research' ? 'bg-blue-600 text-white shadow-2xs' : 'hover:text-[var(--aksh-text)]'
             }`}
           >
             Research
@@ -292,7 +295,7 @@ export const VerticalTabBar: React.FC<VerticalTabBarProps> = ({
           <button
             onClick={() => setActiveWorkspace('work')}
             className={`flex-1 py-1 rounded-md transition-all text-center cursor-pointer ${
-              activeWorkspace === 'work' ? 'bg-white text-slate-900 shadow-2xs' : 'hover:text-slate-900'
+              activeWorkspace === 'work' ? 'bg-blue-600 text-white shadow-2xs' : 'hover:text-[var(--aksh-text)]'
             }`}
           >
             Work
@@ -301,104 +304,143 @@ export const VerticalTabBar: React.FC<VerticalTabBarProps> = ({
 
         {/* Tab Search Filter */}
         <div className="relative">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[var(--aksh-muted)] absolute left-2.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchFilter}
             onChange={(e) => setSearchFilter(e.target.value)}
-            placeholder="Search open tabs..."
-            className="w-full bg-white border border-slate-200 rounded-lg pl-8 pr-2 py-1 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && filteredTabs.length > 0) {
+                onSelectTab(filteredTabs[0].id);
+              } else if (e.key === 'Escape') {
+                setSearchFilter('');
+              }
+            }}
+            placeholder="Filter open tabs... (Enter)"
+            className="w-full bg-[var(--aksh-surface)] border border-[var(--aksh-border)] rounded-lg pl-8 pr-7 py-1 text-xs text-[var(--aksh-text)] placeholder-[var(--aksh-muted)] focus:outline-none focus:border-blue-500"
           />
+          {searchFilter && (
+            <button
+              type="button"
+              onClick={() => setSearchFilter('')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] cursor-pointer"
+              title="Clear filter"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          )}
         </div>
       </div>
 
       {/* Tab List */}
       <div className="flex-1 overflow-y-auto p-2 space-y-1">
-        {filteredTabs.map((tab) => {
-          const isActive = tab.id === activeTabId;
-          return (
-            <div
-              key={tab.id}
-              onClick={() => onSelectTab(tab.id)}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setContextMenu({ x: e.clientX, y: e.clientY, tab });
-              }}
-              className={`group flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-medium cursor-pointer transition-all border ${
-                isActive
-                  ? 'bg-white text-slate-900 border-slate-300 shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-200/60 hover:text-slate-900 border-transparent'
-              }`}
-            >
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                {tab.isLoading ? (
-                  <div className="w-3.5 h-3.5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin shrink-0" />
-                ) : (
-                  getTabIcon(tab)
-                )}
-                <div className="truncate min-w-0">
-                  <div className={`truncate font-semibold text-slate-800 text-[11px] leading-tight ${tab.isSleeping ? 'opacity-60 italic' : ''}`}>
-                    {tab.title || 'New Tab'}
+        {filteredTabs.length === 0 ? (
+          <div className="py-8 text-center text-[11px] text-[var(--aksh-muted)]">
+            No matching tabs
+          </div>
+        ) : (
+          filteredTabs.map((tab) => {
+            const isActive = tab.id === activeTabId;
+            return (
+              <div
+                key={tab.id}
+                onClick={() => onSelectTab(tab.id)}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setContextMenu({ x: e.clientX, y: e.clientY, tab });
+                }}
+                className={`group flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs font-medium cursor-pointer transition-all border ${
+                  isActive
+                    ? 'bg-[var(--aksh-surface)] text-[var(--aksh-text)] border-[var(--aksh-border)] shadow-xs'
+                    : 'text-[var(--aksh-muted)] hover:bg-[var(--aksh-surface-hover)] hover:text-[var(--aksh-text)] border-transparent'
+                }`}
+              >
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  {tab.isLoading ? (
+                    <div className="w-3.5 h-3.5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin shrink-0" />
+                  ) : (
+                    getTabIcon(tab)
+                  )}
+                  <div className="truncate min-w-0">
+                    <div className={`truncate font-semibold text-[var(--aksh-text)] text-[11px] leading-tight ${tab.isSleeping ? 'opacity-60 italic' : ''}`}>
+                      {tab.title || 'New Tab'}
+                    </div>
+                    {tab.isSleeping ? (
+                      <div className="text-[9px] text-indigo-500 font-medium flex items-center gap-0.5">
+                        <Moon className="w-2.5 h-2.5" /> Sleeping
+                      </div>
+                    ) : tab.groupName ? (
+                      <div className="text-[9px] text-blue-500 font-medium truncate">
+                        {tab.groupName}
+                      </div>
+                    ) : null}
                   </div>
-                  {tab.isSleeping ? (
-                    <div className="text-[9px] text-indigo-500 font-medium flex items-center gap-0.5">
-                      <Moon className="w-2.5 h-2.5" /> Sleeping
-                    </div>
-                  ) : tab.groupName ? (
-                    <div className="text-[9px] text-blue-600 font-medium truncate">
-                      {tab.groupName}
-                    </div>
-                  ) : null}
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center gap-1 shrink-0">
+                  {typeof tab.muted === 'boolean' && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onMuteTab?.(tab.id);
+                      }}
+                      className="p-0.5 rounded hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] cursor-pointer"
+                      title={tab.muted ? 'Unmute tab audio' : 'Mute tab audio'}
+                    >
+                      {tab.muted ? (
+                        <VolumeX className="w-3 h-3 text-rose-500" />
+                      ) : (
+                        <Volume2 className="w-3 h-3 text-blue-500" />
+                      )}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPinTab(tab.id);
+                    }}
+                    className="p-0.5 rounded text-[var(--aksh-muted)] hover:text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    title="Pin Tab"
+                  >
+                    <Pin className="w-3 h-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onCloseTab(tab.id);
+                    }}
+                    className="p-0.5 rounded hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                    title="Close tab (Ctrl+W)"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
                 </div>
               </div>
-
-              {/* Actions */}
-              <div className="flex items-center gap-1 shrink-0">
-                {tab.muted === false && (
-                  <Volume2 className="w-3 h-3 text-slate-500" />
-                )}
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onPinTab(tab.id);
-                  }}
-                  className="p-0.5 rounded text-slate-400 hover:text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="Pin Tab"
-                >
-                  <Pin className="w-3 h-3" />
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onCloseTab(tab.id);
-                  }}
-                  className="p-0.5 rounded hover:bg-slate-200 text-slate-400 hover:text-slate-700 opacity-0 group-hover:opacity-100 transition-opacity"
-                  title="Close tab (Ctrl+W)"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
 
       {/* Bottom Smart Clustering Action */}
       {onAutoClusterTabs && (
-        <div className="p-2.5 border-t border-slate-200 bg-white/70">
+        <div className="p-2.5 border-t border-[var(--aksh-border)] bg-[var(--aksh-surface)]/60">
           <button
             onClick={onAutoClusterTabs}
             disabled={isClustering}
-            className={`w-full py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              isClustering
-                ? 'bg-blue-100 text-blue-700 animate-pulse'
-                : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200'
-            }`}
-            title="Cluster tabs automatically with Gemini 3.7"
+            className="w-full py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-blue-500/10 hover:bg-blue-500/20 text-blue-500 border border-blue-500/25 disabled:opacity-60"
+            title="Cluster tabs automatically into semantic groups"
           >
-            <Layers className="w-3.5 h-3.5 text-blue-600" />
-            <span>{isClustering ? 'Clustering Workspaces...' : 'AI Smart Group Tabs'}</span>
+            {isClustering ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-500" />
+            ) : (
+              <Layers className="w-3.5 h-3.5 text-blue-500" />
+            )}
+            <span>{isClustering ? 'Clustering Workspaces...' : 'Smart Group Tabs'}</span>
           </button>
         </div>
       )}

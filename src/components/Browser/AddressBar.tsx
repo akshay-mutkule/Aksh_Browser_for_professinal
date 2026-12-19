@@ -706,6 +706,8 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                   isInternal={isInternal}
                   onClose={() => setShowSecurityShield(false)}
                   onOpenDevTools={() => onOpenInternalView('devtools')}
+                  settings={settings}
+                  onUpdateSettings={onUpdateSettings}
                 />
               )}
             </div>
@@ -875,7 +877,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
 
         {/* Autocomplete Suggestions & Math Dropdown */}
         {isFocused && (calcResult !== null || suggestions.length > 0 || urlInput.trim().length > 1) && (
-          <div className="absolute top-full left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden z-50 py-1">
+          <div className="absolute top-full left-0 right-0 mt-1.5 bg-[var(--aksh-surface)] border border-[var(--aksh-border)] rounded-xl shadow-xl overflow-hidden z-50 py-1 text-[var(--aksh-text)]">
             {/* Live Web Availability Routing Banner */}
             {urlInput.trim().length > 1 && (() => {
               const res = resolveSearchOrUrl(urlInput.trim(), { bookmarks, history });
@@ -888,26 +890,26 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                       setUrlInput(target);
                       setIsFocused(false);
                     }}
-                    className="px-3.5 py-2.5 bg-gradient-to-r from-blue-50/90 via-sky-50/80 to-indigo-50/90 border-b border-blue-200/90 flex items-center justify-between text-xs cursor-pointer hover:bg-blue-100/70 transition-colors"
+                    className="px-3.5 py-2.5 bg-blue-500/10 border-b border-[var(--aksh-border)] flex items-center justify-between text-xs cursor-pointer hover:bg-blue-500/15 transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                      <div className="w-6 h-6 rounded-md bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
                         G
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-blue-900">Direct to Google Search</span>
-                          <span className="text-[10px] text-blue-700 font-medium">· Live Web</span>
+                          <span className="font-bold text-[var(--aksh-text)]">Direct to Google Search</span>
+                          <span className="text-[10px] text-blue-500 font-medium">· Live Web</span>
                         </div>
-                        <p className="text-[11px] text-slate-600">
+                        <p className="text-[11px] text-[var(--aksh-muted)]">
                           &quot;{urlInput.trim()}&quot; is not in local web pages — will search the live web on Google
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 text-[11px] font-mono bg-white px-2 py-1 rounded-md border border-blue-200 text-blue-700 font-bold shadow-2xs">
+                    <kbd className="flex items-center gap-1 text-[11px] font-mono bg-[var(--aksh-chrome)] px-2 py-1 rounded-md border border-[var(--aksh-border)] text-blue-500 font-bold">
                       <span>Enter</span>
                       <span>↵</span>
-                    </div>
+                    </kbd>
                   </div>
                 );
               } else {
@@ -918,15 +920,15 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                       setUrlInput(res.targetUrl);
                       setIsFocused(false);
                     }}
-                    className="px-3.5 py-2 bg-emerald-50/90 border-b border-emerald-100 flex items-center justify-between text-xs cursor-pointer hover:bg-emerald-100/70 transition-colors"
+                    className="px-3.5 py-2 bg-emerald-500/10 border-b border-[var(--aksh-border)] flex items-center justify-between text-xs cursor-pointer hover:bg-emerald-500/15 transition-colors"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
-                      <span className="text-emerald-900 font-medium">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                      <span className="text-[var(--aksh-text)] font-medium">
                         Available locally: <strong>{res.title}</strong>
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-emerald-200 text-emerald-700 font-bold">
+                    <span className="text-[10px] font-mono bg-[var(--aksh-chrome)] px-2 py-0.5 rounded border border-[var(--aksh-border)] text-emerald-500 font-bold">
                       Open Locally
                     </span>
                   </div>
@@ -941,18 +943,18 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                   setUrlInput(calcResult);
                   navigator.clipboard.writeText(calcResult);
                 }}
-                className="px-3.5 py-2.5 bg-emerald-50 hover:bg-emerald-100/70 border-b border-emerald-100 flex items-center justify-between text-xs transition-colors cursor-pointer"
+                className="px-3.5 py-2.5 bg-emerald-500/10 hover:bg-emerald-500/15 border-b border-[var(--aksh-border)] flex items-center justify-between text-xs transition-colors cursor-pointer"
               >
                 <div className="flex items-center gap-2">
                   <div className="p-1 rounded-md bg-emerald-600 text-white">
                     <Calculator className="w-3.5 h-3.5" />
                   </div>
                   <div>
-                    <span className="text-slate-600 font-mono">{urlInput} = </span>
-                    <span className="font-bold text-emerald-800 font-mono text-sm">{calcResult}</span>
+                    <span className="text-[var(--aksh-muted)] font-mono">{urlInput} = </span>
+                    <span className="font-bold text-emerald-500 font-mono text-sm">{calcResult}</span>
                   </div>
                 </div>
-                <span className="text-[10px] uppercase font-bold text-emerald-700 bg-white/80 px-2 py-0.5 rounded border border-emerald-200">
+                <span className="text-[10px] uppercase font-bold text-emerald-500 font-mono">
                   Click to Copy
                 </span>
               </div>
@@ -962,13 +964,13 @@ export const AddressBar: React.FC<AddressBarProps> = ({
               <div
                 key={idx}
                 onMouseDown={() => handleSelectSuggestion(item.url)}
-                className="px-3.5 py-2 hover:bg-slate-50 cursor-pointer flex items-center justify-between text-xs text-slate-800 group border-b border-slate-50 last:border-0"
+                className="px-3.5 py-2 hover:bg-[var(--aksh-surface-hover)] cursor-pointer flex items-center justify-between text-xs text-[var(--aksh-text)] group border-b border-[var(--aksh-border)]/40 last:border-0"
               >
                 <div className="flex items-center gap-2.5 truncate">
                   {item.type === 'ai' ? (
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    <Sparkles className="w-3.5 h-3.5 text-blue-500 shrink-0" />
                   ) : item.type === 'mindmap' ? (
-                    <Network className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                    <Network className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
                   ) : item.type === 'pdf' ? (
                     <FileText className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                   ) : item.type === 'search' ? (
@@ -976,17 +978,17 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                   ) : item.type === 'bookmark' ? (
                     <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
                   ) : item.type === 'history' ? (
-                    <History className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <History className="w-3.5 h-3.5 text-[var(--aksh-muted)] shrink-0" />
                   ) : item.type === 'bang' ? (
                     <Zap className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
                   ) : (
-                    <Globe className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                    <Globe className="w-3.5 h-3.5 text-[var(--aksh-muted)] shrink-0" />
                   )}
-                  <span className="font-medium text-slate-800 group-hover:text-blue-600 truncate">
+                  <span className="font-medium text-[var(--aksh-text)] group-hover:text-blue-500 truncate">
                     {item.title}
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-400 font-mono truncate max-w-[200px]">
+                <span className="text-[11px] text-[var(--aksh-muted)] font-mono truncate max-w-[200px]">
                   {item.url}
                 </span>
               </div>
@@ -1201,19 +1203,19 @@ export const AddressBar: React.FC<AddressBarProps> = ({
         </button>
 
         {showMenu && (
-          <div className="absolute right-0 top-full mt-1.5 w-80 sm:w-88 max-h-[85vh] flex flex-col bg-white border border-slate-200 rounded-2xl shadow-2xl z-50 text-xs overflow-hidden select-none animate-in fade-in zoom-in-95 duration-100">
+          <div className="absolute right-0 top-full mt-1.5 w-80 sm:w-88 max-h-[85vh] flex flex-col bg-[var(--aksh-surface)] border border-[var(--aksh-border)] rounded-2xl shadow-2xl z-50 text-xs text-[var(--aksh-text)] overflow-hidden select-none animate-in fade-in zoom-in-95 duration-100">
             {/* Header: Browser Info & Engine Status */}
-            <div className="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
+            <div className="p-3 bg-[var(--aksh-chrome)] border-b border-[var(--aksh-border)] flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center text-xs shadow-2xs">
                   A
                 </div>
                 <div>
-                  <div className="font-bold text-slate-900 text-[12px] leading-tight">
+                  <div className="font-display font-bold text-[var(--aksh-text)] text-[12px] leading-tight">
                     Aksh AI Browser
                   </div>
-                  <div className="text-[10px] text-slate-500">
-                    Gemini 3.7 Flash Engine
+                  <div className="text-[10px] text-[var(--aksh-muted)]">
+                    Multi-Workspace Research Shell
                   </div>
                 </div>
               </div>
@@ -1225,26 +1227,26 @@ export const AddressBar: React.FC<AddressBarProps> = ({
             </div>
 
             {/* Quick Actions: Zoom Controls, Fullscreen & Print */}
-            <div className="px-3 py-2 bg-slate-50/70 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
-              <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-xl px-2 py-1 shadow-2xs">
-                <span className="text-[11px] font-medium text-slate-500 mr-0.5">Zoom</span>
+            <div className="px-3 py-2 bg-[var(--aksh-chrome)]/70 border-b border-[var(--aksh-border)] flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-1 bg-[var(--aksh-surface)] border border-[var(--aksh-border)] rounded-xl px-2 py-1 shadow-2xs">
+                <span className="text-[11px] font-medium text-[var(--aksh-muted)] mr-0.5">Zoom</span>
                 <button
                   onClick={() => onChangeZoom && onChangeZoom(-10)}
-                  className="p-1 hover:bg-slate-100 rounded text-slate-700 font-bold cursor-pointer transition-colors"
+                  className="p-1 hover:bg-[var(--aksh-surface-hover)] rounded text-[var(--aksh-text)] font-bold cursor-pointer transition-colors"
                   title="Zoom Out"
                 >
                   <Minus className="w-3 h-3" />
                 </button>
                 <button
                   onClick={() => onResetZoom && onResetZoom()}
-                  className="px-1.5 py-0.5 text-[11px] font-mono font-bold text-slate-800 hover:bg-slate-100 rounded cursor-pointer transition-colors"
+                  className="px-1.5 py-0.5 text-[11px] font-mono font-bold text-[var(--aksh-text)] hover:bg-[var(--aksh-surface-hover)] rounded cursor-pointer transition-colors"
                   title="Reset Zoom to 100%"
                 >
                   {zoomLevel}%
                 </button>
                 <button
                   onClick={() => onChangeZoom && onChangeZoom(10)}
-                  className="p-1 hover:bg-slate-100 rounded text-slate-700 font-bold cursor-pointer transition-colors"
+                  className="p-1 hover:bg-[var(--aksh-surface-hover)] rounded text-[var(--aksh-text)] font-bold cursor-pointer transition-colors"
                   title="Zoom In"
                 >
                   <Plus className="w-3 h-3" />
@@ -1255,7 +1257,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                 {onToggleFullscreen && (
                   <button
                     onClick={() => onToggleFullscreen()}
-                    className="p-1.5 hover:bg-slate-200/70 rounded-lg text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+                    className="p-1.5 hover:bg-[var(--aksh-surface-hover)] rounded-lg text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer"
                     title="Toggle Fullscreen"
                   >
                     <Maximize2 className="w-3.5 h-3.5" />
@@ -1267,7 +1269,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                       onPrintPage();
                       setShowMenu(false);
                     }}
-                    className="p-1.5 hover:bg-slate-200/70 rounded-lg text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+                    className="p-1.5 hover:bg-[var(--aksh-surface-hover)] rounded-lg text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer"
                     title="Print Page (Ctrl+P)"
                   >
                     <Printer className="w-3.5 h-3.5" />
@@ -1275,37 +1277,37 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                 )}
                 <button
                   onClick={handleCopyUrl}
-                  className="p-1.5 hover:bg-slate-200/70 rounded-lg text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+                  className="p-1.5 hover:bg-[var(--aksh-surface-hover)] rounded-lg text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer"
                   title="Copy Page URL"
                 >
-                  {copiedUrl ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedUrl ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </div>
 
             {/* Menu Tab Switcher */}
-            <div className="p-2 border-b border-slate-200 bg-white shrink-0">
-              <div className="flex bg-slate-100 p-0.5 rounded-xl text-xs font-semibold">
+            <div className="p-2 border-b border-[var(--aksh-border)] bg-[var(--aksh-surface)] shrink-0">
+              <div className="flex bg-[var(--aksh-chrome)] p-0.5 rounded-xl text-xs font-semibold border border-[var(--aksh-border)]">
                 <button
                   onClick={() => setMenuTab('tools')}
                   className={`flex-1 py-1.5 px-2 rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     menuTab === 'tools'
-                      ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                      : 'text-slate-500 hover:text-slate-800'
+                      ? 'bg-[var(--aksh-surface)] text-[var(--aksh-text)] shadow-2xs font-bold'
+                      : 'text-[var(--aksh-muted)] hover:text-[var(--aksh-text)]'
                   }`}
                 >
-                  <Globe className="w-3.5 h-3.5 text-blue-600" />
+                  <Globe className="w-3.5 h-3.5 text-blue-500" />
                   <span>Browser Tools</span>
                 </button>
                 <button
                   onClick={() => setMenuTab('settings')}
                   className={`flex-1 py-1.5 px-2 rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     menuTab === 'settings'
-                      ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                      : 'text-slate-500 hover:text-slate-800'
+                      ? 'bg-[var(--aksh-surface)] text-[var(--aksh-text)] shadow-2xs font-bold'
+                      : 'text-[var(--aksh-muted)] hover:text-[var(--aksh-text)]'
                   }`}
                 >
-                  <Settings className="w-3.5 h-3.5 text-indigo-600" />
+                  <Settings className="w-3.5 h-3.5 text-indigo-500" />
                   <span>Quick Settings</span>
                 </button>
               </div>

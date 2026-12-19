@@ -565,21 +565,21 @@ Execute this mission thoroughly with high analytical rigor. Format your response
 
       <aside
         id="aksh-ai-sidebar"
-        className="fixed inset-y-0 right-0 z-50 w-full sm:max-w-md md:relative md:inset-auto md:z-30 md:w-[400px] lg:w-[420px] h-full bg-white border-l border-slate-200 flex flex-col shadow-2xl md:shadow-xl select-text animate-in slide-in-from-right duration-200"
+        className="fixed inset-y-0 right-0 z-50 w-full sm:max-w-md md:relative md:inset-auto md:z-30 md:w-[400px] lg:w-[420px] h-full bg-[var(--aksh-surface)] text-[var(--aksh-text)] border-l border-[var(--aksh-border)] flex flex-col shadow-2xl md:shadow-xl select-text animate-in slide-in-from-right duration-200 transition-colors"
       >
       {/* Sidebar Header */}
-      <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/80 backdrop-blur-md flex items-center justify-between">
+      <div className="px-4 py-3 border-b border-[var(--aksh-border)] bg-[var(--aksh-chrome)] backdrop-blur-md flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-xs">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-1.5 relative">
-              <span className="font-bold text-sm text-slate-900">Aksh AI</span>
+              <span className="font-display font-bold text-sm text-[var(--aksh-text)]">Aksh AI</span>
               <button
                 type="button"
                 onClick={() => setShowModelMenu(!showModelMenu)}
-                className="flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 cursor-pointer transition-colors"
+                className="flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-500 border border-blue-500/25 cursor-pointer transition-colors"
                 title="Select Gemini Intelligence Model"
               >
                 <span>
@@ -594,8 +594,8 @@ Execute this mission thoroughly with high analytical rigor. Format your response
 
               {/* Model Menu Dropdown */}
               {showModelMenu && (
-                <div className="absolute left-0 top-full mt-1 w-56 bg-white rounded-xl shadow-xl border border-slate-200 p-2 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
-                  <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1">
+                <div className="absolute left-0 top-full mt-1 w-56 bg-[var(--aksh-surface)] rounded-xl shadow-xl border border-[var(--aksh-border)] p-2 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="text-[10px] font-bold text-[var(--aksh-muted)] uppercase tracking-wider px-2 py-1">
                     Gemini Model
                   </div>
                   <button
@@ -605,15 +605,15 @@ Execute this mission thoroughly with high analytical rigor. Format your response
                     }}
                     className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between cursor-pointer transition-colors ${
                       selectedModel === 'gemini-3.7-flash'
-                        ? 'bg-blue-50 text-blue-700 font-bold'
-                        : 'text-slate-700 hover:bg-slate-50'
+                        ? 'bg-blue-500/15 text-blue-500 font-bold'
+                        : 'text-[var(--aksh-text)] hover:bg-[var(--aksh-surface-hover)]'
                     }`}
                   >
                     <div>
-                      <div className="font-semibold">⚡ Gemini 3.7 Flash</div>
-                      <div className="text-[10px] text-slate-400">Sub-second, search-grounded</div>
+                      <div className="font-semibold">Gemini 3.7 Flash</div>
+                      <div className="text-[10px] text-[var(--aksh-muted)]">Sub-second, search-grounded</div>
                     </div>
-                    {selectedModel === 'gemini-3.7-flash' && <Check className="w-3.5 h-3.5 text-blue-600" />}
+                    {selectedModel === 'gemini-3.7-flash' && <Check className="w-3.5 h-3.5 text-blue-500" />}
                   </button>
 
                   <button
@@ -623,15 +623,15 @@ Execute this mission thoroughly with high analytical rigor. Format your response
                     }}
                     className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between cursor-pointer transition-colors ${
                       selectedModel === 'gemini-2.5-pro'
-                        ? 'bg-purple-50 text-purple-700 font-bold'
-                        : 'text-slate-700 hover:bg-slate-50'
+                        ? 'bg-purple-500/15 text-purple-500 font-bold'
+                        : 'text-[var(--aksh-text)] hover:bg-[var(--aksh-surface-hover)]'
                     }`}
                   >
                     <div>
-                      <div className="font-semibold">🧠 Gemini 2.5 Pro</div>
-                      <div className="text-[10px] text-slate-400">Deep reasoning & complex code</div>
+                      <div className="font-semibold">Gemini 2.5 Pro</div>
+                      <div className="text-[10px] text-[var(--aksh-muted)]">Deep reasoning &amp; complex code</div>
                     </div>
-                    {selectedModel === 'gemini-2.5-pro' && <Check className="w-3.5 h-3.5 text-purple-600" />}
+                    {selectedModel === 'gemini-2.5-pro' && <Check className="w-3.5 h-3.5 text-purple-500" />}
                   </button>
 
                   <button
@@ -641,20 +641,20 @@ Execute this mission thoroughly with high analytical rigor. Format your response
                     }}
                     className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between cursor-pointer transition-colors ${
                       selectedModel === 'gemini-2.5-flash'
-                        ? 'bg-indigo-50 text-indigo-700 font-bold'
-                        : 'text-slate-700 hover:bg-slate-50'
+                        ? 'bg-indigo-500/15 text-indigo-500 font-bold'
+                        : 'text-[var(--aksh-text)] hover:bg-[var(--aksh-surface-hover)]'
                     }`}
                   >
                     <div>
-                      <div className="font-semibold">⚖️ Gemini 2.5 Flash</div>
-                      <div className="text-[10px] text-slate-400">Balanced multimodal speed</div>
+                      <div className="font-semibold">Gemini 2.5 Flash</div>
+                      <div className="text-[10px] text-[var(--aksh-muted)]">Balanced multimodal speed</div>
                     </div>
-                    {selectedModel === 'gemini-2.5-flash' && <Check className="w-3.5 h-3.5 text-indigo-600" />}
+                    {selectedModel === 'gemini-2.5-flash' && <Check className="w-3.5 h-3.5 text-indigo-500" />}
                   </button>
                 </div>
               )}
             </div>
-            <p className="text-[11px] text-slate-500 truncate max-w-[200px]">
+            <p className="text-[11px] text-[var(--aksh-muted)] truncate max-w-[200px]">
               {activeTab ? activeTab.title : 'Ready to assist'}
             </p>
           </div>
@@ -663,14 +663,14 @@ Execute this mission thoroughly with high analytical rigor. Format your response
         <div className="flex items-center gap-1">
           <button
             onClick={handleClearHistory}
-            className="p-1.5 rounded-md hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-colors"
+            className="p-1.5 rounded-md hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer"
             title="Clear Chat History"
           >
             <Trash2 className="w-4 h-4" />
           </button>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-md hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-colors"
+            className="p-1.5 rounded-md hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer"
             title="Close AI Assistant"
           >
             <X className="w-4 h-4" />
@@ -680,19 +680,19 @@ Execute this mission thoroughly with high analytical rigor. Format your response
 
       {/* Active Page Context Bar */}
       {activeTab && activeTab.url && activeTab.contentType !== 'newtab' && (
-        <div className="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs text-slate-700">
+        <div className="px-3.5 py-2 bg-[var(--aksh-chrome)]/60 border-b border-[var(--aksh-border)] flex items-center justify-between text-xs text-[var(--aksh-text)]">
           <div className="flex items-center gap-1.5 truncate">
-            <span className="text-slate-500">Context:</span>
-            <span className="font-semibold text-slate-800 truncate max-w-[220px]" title={activeTab.title}>
+            <span className="text-[var(--aksh-muted)]">Context:</span>
+            <span className="font-semibold text-[var(--aksh-text)] truncate max-w-[220px]" title={activeTab.title}>
               {activeTab.title}
             </span>
           </div>
           <button
             onClick={() => setIncludePageContext(!includePageContext)}
-            className={`text-[10px] font-semibold px-2 py-0.5 rounded transition-colors ${
+            className={`text-[10px] font-semibold px-2 py-0.5 rounded transition-colors cursor-pointer ${
               includePageContext
-                ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                : 'bg-slate-200 text-slate-600 border border-slate-300'
+                ? 'bg-blue-500/15 text-blue-500 border border-blue-500/30'
+                : 'bg-[var(--aksh-surface)] text-[var(--aksh-muted)] border border-[var(--aksh-border)]'
             }`}
             title="Toggle whether AI reads the current page content"
           >
@@ -702,14 +702,14 @@ Execute this mission thoroughly with high analytical rigor. Format your response
       )}
 
       {/* Advanced 3-Mode Switcher */}
-      <div className="px-3 py-2 bg-slate-50 border-b border-slate-200">
-        <div className="grid grid-cols-3 gap-1 bg-slate-200/80 p-0.5 rounded-xl text-xs font-semibold text-slate-600">
+      <div className="px-3 py-2 bg-[var(--aksh-chrome)]/60 border-b border-[var(--aksh-border)]">
+        <div className="grid grid-cols-3 gap-1 bg-[var(--aksh-surface)] border border-[var(--aksh-border)] p-0.5 rounded-xl text-xs font-semibold text-[var(--aksh-muted)]">
           <button
             onClick={() => setActiveTabMode('chat')}
             className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-all cursor-pointer ${
               activeTabMode === 'chat'
-                ? 'bg-white text-blue-600 shadow-xs'
-                : 'hover:text-slate-900'
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'hover:text-[var(--aksh-text)]'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -719,22 +719,22 @@ Execute this mission thoroughly with high analytical rigor. Format your response
             onClick={() => setActiveTabMode('agent')}
             className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-all cursor-pointer ${
               activeTabMode === 'agent'
-                ? 'bg-white text-purple-600 shadow-xs'
-                : 'hover:text-slate-900'
+                ? 'bg-purple-600 text-white shadow-xs'
+                : 'hover:text-[var(--aksh-text)]'
             }`}
           >
-            <Bot className="w-3.5 h-3.5 text-purple-600" />
+            <Bot className="w-3.5 h-3.5" />
             <span>Agent</span>
           </button>
           <button
             onClick={() => setActiveTabMode('insights')}
             className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg transition-all cursor-pointer ${
               activeTabMode === 'insights'
-                ? 'bg-white text-emerald-600 shadow-xs'
-                : 'hover:text-slate-900'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'hover:text-[var(--aksh-text)]'
             }`}
           >
-            <Activity className="w-3.5 h-3.5 text-emerald-600" />
+            <Activity className="w-3.5 h-3.5" />
             <span>Insights</span>
           </button>
         </div>
@@ -1133,7 +1133,7 @@ Execute this mission thoroughly with high analytical rigor. Format your response
           </div>
 
           {/* Messages Scroll Area */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-white">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[var(--aksh-bg)]">
             {messages.map((msg) => (
               <AIMessageItem
                 key={msg.id}
@@ -1144,16 +1144,16 @@ Execute this mission thoroughly with high analytical rigor. Format your response
 
             {isLoading && (
               <div className="flex gap-3 text-sm">
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shrink-0 animate-pulse">
+                <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shrink-0">
                   <Sparkles className="w-4 h-4" />
                 </div>
-                <div className="bg-slate-50 border border-slate-200 rounded-2xl rounded-tl-xs px-4 py-3 text-slate-800 space-y-2 shadow-2xs">
-                  <div className="flex items-center gap-2 text-xs text-blue-600 font-semibold">
-                    <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
-                    <span>Aksh AI is thinking & reasoning...</span>
+                <div className="bg-[var(--aksh-chrome)] border border-[var(--aksh-border)] rounded-2xl rounded-tl-xs px-4 py-3 text-[var(--aksh-text)] space-y-2">
+                  <div className="flex items-center gap-2 text-xs text-blue-500 font-semibold">
+                    <RotateCw className="w-3.5 h-3.5 animate-spin" />
+                    <span>Aksh AI is thinking &amp; reasoning...</span>
                   </div>
-                  <div className="h-2 bg-slate-200 rounded w-48 animate-pulse" />
-                  <div className="h-2 bg-slate-200 rounded w-36 animate-pulse" />
+                  <div className="h-2 bg-[var(--aksh-border)] rounded w-48 animate-pulse" />
+                  <div className="h-2 bg-[var(--aksh-border)] rounded w-36 animate-pulse" />
                 </div>
               </div>
             )}
@@ -1161,8 +1161,8 @@ Execute this mission thoroughly with high analytical rigor. Format your response
           </div>
 
           {/* Input Form Bar */}
-          <div className="p-3 border-t border-slate-200 bg-slate-50/80 backdrop-blur-md">
-            <div className="relative bg-white border border-slate-300 rounded-xl focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all shadow-xs">
+          <div className="p-3 border-t border-[var(--aksh-border)] bg-[var(--aksh-chrome)] backdrop-blur-md">
+            <div className="relative bg-[var(--aksh-surface)] border border-[var(--aksh-border)] rounded-xl focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all shadow-xs">
               <textarea
                 ref={inputRef}
                 rows={2}
@@ -1174,39 +1174,39 @@ Execute this mission thoroughly with high analytical rigor. Format your response
                     ? `Ask about "${activeTab.title.slice(0, 24)}..."`
                     : 'Ask AI anything or summarize...'
                 }
-                className="w-full bg-transparent px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 resize-none focus:outline-none scrollbar-none"
+                className="w-full bg-transparent px-3 py-2.5 text-sm text-[var(--aksh-text)] placeholder-[var(--aksh-muted)] resize-none focus:outline-none scrollbar-none"
               />
 
-              <div className="flex items-center justify-between px-2.5 pb-2 text-slate-400">
+              <div className="flex items-center justify-between px-2.5 pb-2 text-[var(--aksh-muted)]">
                 <div className="flex items-center gap-1.5 text-[11px] min-w-0">
                   <button
                     type="button"
                     onClick={toggleMic}
                     className={`p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 ${
                       isListening
-                        ? 'bg-rose-50 text-rose-600 border border-rose-200'
-                        : 'hover:bg-slate-100 text-slate-400 hover:text-slate-700'
+                        ? 'bg-rose-500/15 text-rose-500 border border-rose-500/30'
+                        : 'hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)]'
                     }`}
                     title={isListening ? 'Stop voice dictation' : 'Start voice dictation'}
                   >
-                    {isListening ? <Mic className="w-4 h-4 text-rose-600" /> : <MicOff className="w-4 h-4" />}
+                    {isListening ? <MicOff className="w-4 h-4 text-rose-500" /> : <Mic className="w-4 h-4" />}
                   </button>
-                  {isListening && <span className="text-rose-600 font-semibold">Listening...</span>}
-                  {!isListening && micError && <span className="text-rose-600 truncate">{micError}</span>}
+                  {isListening && <span className="text-rose-500 font-semibold">Listening...</span>}
+                  {!isListening && micError && <span className="text-rose-500 truncate">{micError}</span>}
                 </div>
 
                 <button
                   type="button"
                   onClick={() => handleSendMessage()}
                   disabled={!inputPrompt.trim() || isLoading}
-                  className="p-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:hover:bg-blue-600 text-white transition-colors shadow-xs"
+                  className="p-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:hover:bg-blue-600 text-white transition-colors shadow-xs cursor-pointer"
                   title="Send message (Enter)"
                 >
                   <Send className="w-4 h-4" />
                 </button>
               </div>
             </div>
-            <p className="text-[10px] text-center text-slate-400 mt-1.5">
+            <p className="text-[10px] text-center text-[var(--aksh-muted)] mt-1.5">
               Aksh AI may make mistakes. Verify critical facts and sources.
             </p>
           </div>

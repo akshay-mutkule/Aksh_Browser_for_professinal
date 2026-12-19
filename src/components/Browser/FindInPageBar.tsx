@@ -61,10 +61,10 @@ export const FindInPageBar: React.FC<FindInPageBarProps> = ({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -12, scale: 0.96 }}
         transition={{ duration: 0.15 }}
-        className="absolute top-3 right-5 z-40 bg-white/98 backdrop-blur-md border border-slate-300 shadow-xl rounded-xl p-1.5 flex items-center gap-1.5 text-xs text-slate-800 select-none ring-1 ring-black/5"
+        className="absolute top-3 right-5 z-40 bg-[var(--aksh-surface)]/95 backdrop-blur-md border border-[var(--aksh-border)] shadow-xl rounded-xl p-1.5 flex items-center gap-1.5 text-xs text-[var(--aksh-text)] select-none"
       >
         <div className="flex items-center gap-1.5 pl-2 pr-1">
-          <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+          <Search className="w-3.5 h-3.5 text-[var(--aksh-muted)] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -72,12 +72,12 @@ export const FindInPageBar: React.FC<FindInPageBarProps> = ({
             onChange={(e) => onQueryChange(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Find in page..."
-            className="w-36 sm:w-48 bg-transparent text-xs text-slate-900 placeholder-slate-400 focus:outline-none py-0.5"
+            className="w-36 sm:w-48 bg-transparent text-xs text-[var(--aksh-text)] placeholder-[var(--aksh-muted)] focus:outline-none py-0.5"
           />
         </div>
 
-        {/* Match Count Badge */}
-        <div className="px-2 py-0.5 rounded-md bg-slate-100 font-mono text-[11px] text-slate-600 shrink-0 min-w-[50px] text-center">
+        {/* Match Count */}
+        <div className="px-2 py-0.5 rounded-md bg-[var(--aksh-chrome)] font-mono text-[11px] text-[var(--aksh-muted)] shrink-0 min-w-[50px] text-center">
           {query.trim().length === 0 ? (
             '0 found'
           ) : matchCount > 0 ? (
@@ -85,7 +85,7 @@ export const FindInPageBar: React.FC<FindInPageBarProps> = ({
               {matchIndex + 1} / {matchCount}
             </span>
           ) : (
-            <span className="text-rose-600 font-semibold">0 of 0</span>
+            <span className="text-rose-500 font-semibold">0 of 0</span>
           )}
         </div>
 
@@ -95,20 +95,20 @@ export const FindInPageBar: React.FC<FindInPageBarProps> = ({
           className={`px-1.5 py-1 rounded text-[10px] font-bold font-mono transition-colors cursor-pointer ${
             caseSensitive
               ? 'bg-blue-600 text-white shadow-2xs'
-              : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
+              : 'text-[var(--aksh-muted)] hover:bg-[var(--aksh-surface-hover)] hover:text-[var(--aksh-text)]'
           }`}
           title="Match Case (Aa)"
         >
           Aa
         </button>
 
-        <div className="h-4 w-px bg-slate-200 mx-0.5" />
+        <div className="h-4 w-px bg-[var(--aksh-border)] mx-0.5" />
 
         {/* Navigation Buttons */}
         <button
           onClick={onPrev}
           disabled={matchCount === 0}
-          className="p-1 rounded hover:bg-slate-100 text-slate-600 hover:text-slate-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="p-1 rounded hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
           title="Previous Match (Shift+Enter)"
         >
           <ChevronUp className="w-4 h-4" />
@@ -117,7 +117,7 @@ export const FindInPageBar: React.FC<FindInPageBarProps> = ({
         <button
           onClick={onNext}
           disabled={matchCount === 0}
-          className="p-1 rounded hover:bg-slate-100 text-slate-600 hover:text-slate-900 disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="p-1 rounded hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
           title="Next Match (Enter)"
         >
           <ChevronDown className="w-4 h-4" />
@@ -125,7 +125,7 @@ export const FindInPageBar: React.FC<FindInPageBarProps> = ({
 
         <button
           onClick={onClose}
-          className="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-800 transition-colors cursor-pointer ml-0.5"
+          className="p-1 rounded hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] transition-colors cursor-pointer ml-0.5"
           title="Close (Esc)"
         >
           <X className="w-3.5 h-3.5" />

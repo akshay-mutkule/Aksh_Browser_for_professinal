@@ -950,11 +950,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         exit={{ opacity: 0, scale: 0.96, y: -10 }}
         transition={{ duration: 0.15 }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl bg-white border border-slate-300 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[78vh] shadow-slate-900/20"
+        className="w-full max-w-2xl bg-[var(--aksh-surface)] border border-[var(--aksh-border)] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[78vh] text-[var(--aksh-text)]"
       >
         {/* Search Header */}
-        <div className="p-3.5 border-b border-slate-200 flex items-center gap-3 bg-slate-50/70">
-          <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
+        <div className="p-3.5 border-b border-[var(--aksh-border)] flex items-center gap-3 bg-[var(--aksh-chrome)]">
+          <div className="w-8 h-8 rounded-xl bg-blue-500/15 border border-blue-500/25 flex items-center justify-center text-blue-500 shrink-0">
             <Sparkles className="w-4 h-4" />
           </div>
           <input
@@ -967,20 +967,20 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             }}
             onKeyDown={handleKeyDown}
             placeholder="Type a command, ask Aksh AI, or use !research, !mindmap, !compare..."
-            className="w-full bg-transparent text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none"
+            className="w-full bg-transparent text-[var(--aksh-text)] placeholder-[var(--aksh-muted)] text-sm font-medium focus:outline-none"
           />
-          <kbd className="px-2 py-0.5 rounded-lg bg-slate-200 border border-slate-300 text-[10px] text-slate-600 font-mono font-bold">
+          <kbd className="px-2 py-0.5 rounded-lg bg-[var(--aksh-surface)] border border-[var(--aksh-border)] text-[10px] text-[var(--aksh-muted)] font-mono font-bold">
             ESC
           </kbd>
         </div>
 
-        {/* Live Math Calculator Result Chip */}
+        {/* Live Math Calculator Result Card */}
         {mathResult && (
-          <div className="mx-3.5 mt-2.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-emerald-900 text-xs">
+          <div className="mx-3.5 mt-2.5 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-between text-[var(--aksh-text)] text-xs">
             <div className="flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-emerald-600" />
-              <span className="text-slate-500 font-mono">{query.trim()} =</span>
-              <span className="font-mono font-extrabold text-sm text-emerald-900">{mathResult}</span>
+              <Calculator className="w-4 h-4 text-emerald-500" />
+              <span className="text-[var(--aksh-muted)] font-mono">{query.trim()} =</span>
+              <span className="font-mono font-extrabold text-sm text-emerald-500">{mathResult}</span>
             </div>
             <button
               onClick={() => {
@@ -988,7 +988,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 setAiCopied(true);
                 setTimeout(() => setAiCopied(false), 2000);
               }}
-              className="px-2 py-1 rounded-md bg-white border border-emerald-300 text-[10px] font-bold text-emerald-700 hover:bg-emerald-100 cursor-pointer shadow-2xs"
+              className="px-2 py-1 rounded-md bg-[var(--aksh-surface)] border border-[var(--aksh-border)] text-[10px] font-bold text-emerald-500 hover:bg-[var(--aksh-surface-hover)] cursor-pointer"
             >
               {aiCopied ? 'Copied!' : 'Copy Result'}
             </button>
@@ -1044,7 +1044,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               {isAiLoading ? (
                 <div className="flex items-center gap-2 py-4 justify-center text-blue-300">
                   <RefreshCw className="w-4 h-4 animate-spin text-blue-400" />
-                  <span className="text-xs font-medium">Synthesizing instant response with Gemini 3.7...</span>
+                  <span className="text-xs font-medium">Synthesizing instant response...</span>
                 </div>
               ) : (
                 <div className="markdown-body text-slate-200 text-xs">
@@ -1059,10 +1059,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         <div className="flex-1 overflow-y-auto p-2 space-y-1 select-none">
           {filteredItems.length === 0 ? (
             <div className="p-8 text-center space-y-2">
-              <Search className="w-8 h-8 text-slate-400 mx-auto" />
-              <p className="text-sm font-bold text-slate-800">No matching commands found</p>
-              <p className="text-xs text-slate-500">
-                Press <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded font-mono text-slate-600 font-bold">Enter</kbd> to search Google or navigate to "{query}"
+              <Search className="w-8 h-8 text-[var(--aksh-muted)] mx-auto" />
+              <p className="text-sm font-bold text-[var(--aksh-text)]">No matching commands found</p>
+              <p className="text-xs text-[var(--aksh-muted)]">
+                Press <kbd className="px-1.5 py-0.5 bg-[var(--aksh-chrome)] border border-[var(--aksh-border)] rounded font-mono text-[var(--aksh-text)] font-bold">Enter</kbd> to search Google or navigate to "{query}"
               </p>
             </div>
           ) : (
@@ -1072,36 +1072,41 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               return (
                 <div
                   key={item.id}
+                  ref={(el) => {
+                    if (isSelected && el) {
+                      el.scrollIntoView({ block: 'nearest' });
+                    }
+                  }}
                   onMouseEnter={() => setSelectedIndex(idx)}
                   onClick={item.action}
                   className={`p-2.5 rounded-xl cursor-pointer flex items-center justify-between transition-all ${
                     isSelected
-                      ? 'bg-blue-50 border border-blue-200 text-slate-900 shadow-2xs'
-                      : 'hover:bg-slate-50 border border-transparent text-slate-700'
+                      ? 'bg-blue-500/12 border border-blue-500/30 text-[var(--aksh-text)]'
+                      : 'hover:bg-[var(--aksh-surface-hover)] border border-transparent text-[var(--aksh-text)]'
                   }`}
                 >
                   <div className="flex items-center gap-3 truncate">
                     <div
-                      className={`w-7 h-7 rounded-lg bg-white border border-slate-200 shadow-2xs flex items-center justify-center shrink-0 ${item.iconColor}`}
+                      className={`w-7 h-7 rounded-lg bg-[var(--aksh-chrome)] border border-[var(--aksh-border)] flex items-center justify-center shrink-0 ${item.iconColor}`}
                     >
                       <ItemIcon className="w-3.5 h-3.5" />
                     </div>
                     <div className="truncate">
-                      <div className="text-xs font-bold text-slate-900 truncate flex items-center gap-2">
+                      <div className="text-xs font-bold text-[var(--aksh-text)] truncate flex items-center gap-2">
                         <span>{item.title}</span>
                         {item.category && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-slate-100 text-slate-600 font-mono font-medium border border-slate-200">
-                            {item.category}
+                          <span className="text-[10px] text-[var(--aksh-muted)] font-mono font-normal">
+                            · {item.category}
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-slate-500 truncate font-normal">{item.subtitle}</div>
+                      <div className="text-[11px] text-[var(--aksh-muted)] truncate font-normal">{item.subtitle}</div>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0 pl-3">
                     {isSelected && (
-                      <span className="text-[11px] font-bold text-blue-600 flex items-center gap-1">
+                      <span className="text-[11px] font-bold text-blue-500 flex items-center gap-1">
                         <span>Execute</span>
                         <ArrowRight className="w-3 h-3" />
                       </span>
@@ -1114,19 +1119,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         </div>
 
         {/* Footer shortcuts */}
-        <div className="px-3.5 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500">
+        <div className="px-3.5 py-2.5 bg-[var(--aksh-chrome)] border-t border-[var(--aksh-border)] flex items-center justify-between text-[11px] text-[var(--aksh-muted)]">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-700 font-mono font-bold">↑↓</kbd> to navigate
+              <kbd className="px-1.5 py-0.5 bg-[var(--aksh-surface)] border border-[var(--aksh-border)] rounded text-[var(--aksh-text)] font-mono font-bold">↑↓</kbd> to navigate
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-700 font-mono font-bold">↵</kbd> to select
+              <kbd className="px-1.5 py-0.5 bg-[var(--aksh-surface)] border border-[var(--aksh-border)] rounded text-[var(--aksh-text)] font-mono font-bold">↵</kbd> to select
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-700 font-mono font-bold">esc</kbd> to dismiss
+              <kbd className="px-1.5 py-0.5 bg-[var(--aksh-surface)] border border-[var(--aksh-border)] rounded text-[var(--aksh-text)] font-mono font-bold">esc</kbd> to dismiss
             </span>
           </div>
-          <div className="font-mono text-slate-600 font-semibold">Aksh Spotlight Engine</div>
+          <div className="font-mono text-[var(--aksh-muted)] font-medium">{filteredItems.length} commands</div>
         </div>
       </motion.div>
     </div>

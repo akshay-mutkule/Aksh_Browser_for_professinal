@@ -87,10 +87,10 @@ export const TabContextMenu: React.FC<TabContextMenuProps> = ({
     <div
       ref={menuRef}
       style={{ left: adjustedX, top: adjustedY }}
-      className="fixed z-50 w-56 bg-white border border-slate-200 rounded-xl shadow-xl py-1 text-xs text-slate-700 animate-in fade-in zoom-in-95 duration-100 select-none"
+      className="fixed z-50 w-56 bg-[var(--aksh-surface)] border border-[var(--aksh-border)] rounded-xl shadow-xl py-1 text-xs text-[var(--aksh-text)] animate-in fade-in zoom-in-95 duration-100 select-none"
     >
       {/* Header with Tab Title */}
-      <div className="px-3 py-1.5 border-b border-slate-100 text-[11px] font-bold text-slate-400 truncate">
+      <div className="px-3 py-1.5 border-b border-[var(--aksh-border)] text-[11px] font-bold text-[var(--aksh-muted)] truncate">
         {tab.title}
       </div>
 
@@ -100,9 +100,9 @@ export const TabContextMenu: React.FC<TabContextMenuProps> = ({
           onReload();
           onClose();
         }}
-        className="w-full px-3 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 text-left transition-colors cursor-pointer"
+        className="w-full px-3 py-1.5 hover:bg-[var(--aksh-surface-hover)] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
       >
-        <RefreshCw className="w-3.5 h-3.5 text-slate-500" />
+        <RefreshCw className="w-3.5 h-3.5 text-[var(--aksh-muted)]" />
         <span>Reload Tab</span>
       </button>
 
@@ -111,9 +111,9 @@ export const TabContextMenu: React.FC<TabContextMenuProps> = ({
           onDuplicate();
           onClose();
         }}
-        className="w-full px-3 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 text-left transition-colors cursor-pointer"
+        className="w-full px-3 py-1.5 hover:bg-[var(--aksh-surface-hover)] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
       >
-        <Copy className="w-3.5 h-3.5 text-slate-500" />
+        <Copy className="w-3.5 h-3.5 text-[var(--aksh-muted)]" />
         <span>Duplicate Tab</span>
       </button>
 
@@ -122,9 +122,9 @@ export const TabContextMenu: React.FC<TabContextMenuProps> = ({
           onTogglePin();
           onClose();
         }}
-        className="w-full px-3 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 text-left transition-colors cursor-pointer"
+        className="w-full px-3 py-1.5 hover:bg-[var(--aksh-surface-hover)] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
       >
-        <Pin className="w-3.5 h-3.5 text-slate-500" />
+        <Pin className="w-3.5 h-3.5 text-[var(--aksh-muted)]" />
         <span>{tab.pinned ? 'Unpin Tab' : 'Pin Tab'}</span>
       </button>
 
@@ -133,16 +133,16 @@ export const TabContextMenu: React.FC<TabContextMenuProps> = ({
           onToggleMute();
           onClose();
         }}
-        className="w-full px-3 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 text-left transition-colors cursor-pointer"
+        className="w-full px-3 py-1.5 hover:bg-[var(--aksh-surface-hover)] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
       >
         {tab.muted ? (
           <>
-            <Volume2 className="w-3.5 h-3.5 text-slate-500" />
+            <Volume2 className="w-3.5 h-3.5 text-[var(--aksh-muted)]" />
             <span>Unmute Tab</span>
           </>
         ) : (
           <>
-            <VolumeX className="w-3.5 h-3.5 text-slate-500" />
+            <VolumeX className="w-3.5 h-3.5 text-[var(--aksh-muted)]" />
             <span>Mute Tab</span>
           </>
         )}
@@ -153,29 +153,29 @@ export const TabContextMenu: React.FC<TabContextMenuProps> = ({
           onBookmark();
           onClose();
         }}
-        className="w-full px-3 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 text-left transition-colors cursor-pointer"
+        className="w-full px-3 py-1.5 hover:bg-[var(--aksh-surface-hover)] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
       >
         <Bookmark className="w-3.5 h-3.5 text-amber-500" />
         <span>Bookmark This Tab</span>
       </button>
 
       {/* Split Screen Action */}
-      <div className="border-t border-slate-100 my-1 pt-1">
+      <div className="border-t border-[var(--aksh-border)] my-1 pt-1">
         <button
           onClick={() => {
             onSplit('right');
             onClose();
           }}
-          className="w-full px-3 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 text-left transition-colors cursor-pointer text-indigo-600 font-medium"
+          className="w-full px-3 py-1.5 hover:bg-[var(--aksh-surface-hover)] flex items-center gap-2.5 text-left transition-colors cursor-pointer text-indigo-500 font-medium"
         >
-          <Columns className="w-3.5 h-3.5 text-indigo-600" />
+          <Columns className="w-3.5 h-3.5 text-indigo-500" />
           <span>Open in Split View</span>
         </button>
       </div>
 
       {/* Tab Grouping */}
-      <div className="border-t border-slate-100 my-1 pt-1">
-        <div className="px-3 py-1 text-[10px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+      <div className="border-t border-[var(--aksh-border)] my-1 pt-1">
+        <div className="px-3 py-1 text-[10px] font-semibold text-[var(--aksh-muted)] uppercase tracking-wider flex items-center gap-1.5">
           <Layers className="w-3 h-3" />
           <span>Tab Group</span>
         </div>
@@ -198,7 +198,7 @@ export const TabContextMenu: React.FC<TabContextMenuProps> = ({
                 onRemoveFromGroup();
                 onClose();
               }}
-              className="text-[10px] text-slate-500 hover:text-rose-600 ml-1 underline cursor-pointer"
+              className="text-[10px] text-[var(--aksh-muted)] hover:text-rose-500 ml-1 underline cursor-pointer"
               title="Remove from group"
             >
               Clear
@@ -208,13 +208,13 @@ export const TabContextMenu: React.FC<TabContextMenuProps> = ({
       </div>
 
       {/* Close Options */}
-      <div className="border-t border-slate-100 my-1 pt-1">
+      <div className="border-t border-[var(--aksh-border)] my-1 pt-1">
         <button
           onClick={() => {
             onCloseTab();
             onClose();
           }}
-          className="w-full px-3 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 text-left transition-colors cursor-pointer text-rose-600"
+          className="w-full px-3 py-1.5 hover:bg-[var(--aksh-surface-hover)] flex items-center gap-2.5 text-left transition-colors cursor-pointer text-rose-500"
         >
           <X className="w-3.5 h-3.5 text-rose-500" />
           <span>Close Tab</span>
@@ -225,7 +225,7 @@ export const TabContextMenu: React.FC<TabContextMenuProps> = ({
             onCloseOtherTabs();
             onClose();
           }}
-          className="w-full px-3 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 text-left transition-colors cursor-pointer text-slate-600"
+          className="w-full px-3 py-1.5 hover:bg-[var(--aksh-surface-hover)] flex items-center gap-2.5 text-left transition-colors cursor-pointer text-[var(--aksh-muted)] hover:text-[var(--aksh-text)]"
         >
           <span>Close Other Tabs</span>
         </button>
@@ -235,7 +235,7 @@ export const TabContextMenu: React.FC<TabContextMenuProps> = ({
             onCloseTabsToRight();
             onClose();
           }}
-          className="w-full px-3 py-1.5 hover:bg-slate-100 flex items-center gap-2.5 text-left transition-colors cursor-pointer text-slate-600"
+          className="w-full px-3 py-1.5 hover:bg-[var(--aksh-surface-hover)] flex items-center gap-2.5 text-left transition-colors cursor-pointer text-[var(--aksh-muted)] hover:text-[var(--aksh-text)]"
         >
           <span>Close Tabs to the Right</span>
         </button>
