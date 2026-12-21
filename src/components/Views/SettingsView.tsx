@@ -347,27 +347,34 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                   {[
-                    { id: 'light', label: 'Clean Slate Light', desc: 'Minimalist white & slate', bg: 'bg-slate-50', border: 'border-slate-300' },
-                    { id: 'dark', label: 'Midnight Dark', desc: 'Deep slate-900 background', bg: 'bg-slate-900 text-white', border: 'border-slate-700' },
-                    { id: 'cyber', label: 'Cyberpunk Neon', desc: 'Vibrant indigo & violet glow', bg: 'bg-indigo-950 text-indigo-200', border: 'border-indigo-500' },
-                    { id: 'solarized', label: 'Warm Solarized', desc: 'Amber paper sepia warmth', bg: 'bg-amber-50 text-amber-900', border: 'border-amber-300' },
-                    { id: 'nord', label: 'Arctic Nord', desc: 'Cool arctic frost blue-gray', bg: 'bg-slate-800 text-sky-200', border: 'border-sky-700' },
-                    { id: 'oled', label: 'Pure OLED Pitch', desc: 'Absolute true black #000000', bg: 'bg-black text-emerald-400', border: 'border-neutral-800' },
+                    { id: 'light', label: 'Prism Light', desc: 'Crisp white with aurora wash', bg: 'bg-white text-slate-900', border: 'border-indigo-200', grad: 'linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899, #f59e0b)' },
+                    { id: 'sunset', label: 'Sunset Pop', desc: 'Warm coral, amber & rose', bg: 'bg-orange-50 text-rose-950', border: 'border-orange-200', grad: 'linear-gradient(90deg, #f59e0b, #f97316, #f43f5e, #a855f7)' },
+                    { id: 'aurora', label: 'Aurora Glow', desc: 'Teal, sky & violet night', bg: 'bg-[#082029] text-cyan-50', border: 'border-teal-600/60', grad: 'linear-gradient(90deg, #10b981, #06b6d4, #3b82f6, #a855f7)' },
+                    { id: 'cyber', label: 'Cyber Violet', desc: 'Electric cyan & purple', bg: 'bg-[#14092d] text-purple-100', border: 'border-purple-500/70', grad: 'linear-gradient(90deg, #22d3ee, #818cf8, #c084fc, #f472b6)' },
+                    { id: 'dark', label: 'Midnight Prism', desc: 'Deep navy & luminous sky', bg: 'bg-[#0f152c] text-slate-100', border: 'border-slate-700', grad: 'linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6, #fbbf24)' },
+                    { id: 'solarized', label: 'Warm Solarized', desc: 'Amber paper & teal ink', bg: 'bg-[#fdf6e3] text-[#073642]', border: 'border-amber-300', grad: 'linear-gradient(90deg, #268bd2, #2aa198, #b58900, #cb4b16)' },
+                    { id: 'nord', label: 'Arctic Nord', desc: 'Frost blue, plum & sage', bg: 'bg-[#2e3440] text-[#eceff4]', border: 'border-sky-700/60', grad: 'linear-gradient(90deg, #88c0d0, #b48ead, #ebcb8b, #a3be8c)' },
+                    { id: 'oled', label: 'Pure OLED', desc: 'True black & vivid emerald', bg: 'bg-black text-emerald-300', border: 'border-neutral-800', grad: 'linear-gradient(90deg, #10b981, #06b6d4, #8b5cf6, #f43f5e)' },
                   ].map((t) => (
                     <button
                       key={t.id}
                       onClick={() => onUpdateSettings({ theme: t.id as any })}
-                      className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between h-24 ${t.bg} ${
+                      className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between h-24 overflow-hidden relative ${t.bg} ${t.border} ${
                         settings.theme === t.id
-                          ? 'ring-2 ring-indigo-500 shadow-md font-bold scale-[1.02]'
-                          : 'hover:border-slate-400 opacity-80 hover:opacity-100'
+                          ? 'ring-2 ring-violet-500 shadow-md font-bold scale-[1.02]'
+                          : 'hover:opacity-100 opacity-90'
                       }`}
                     >
-                      <div className="flex items-center justify-between w-full">
+                      <span
+                        className="absolute top-0 left-0 right-0 h-1.5"
+                        style={{ backgroundImage: t.grad }}
+                        aria-hidden="true"
+                      />
+                      <div className="flex items-center justify-between w-full pt-1">
                         <span className="text-xs font-bold">{t.label}</span>
-                        {settings.theme === t.id && <CheckCircle2 className="w-4 h-4 text-indigo-500 shrink-0" />}
+                        {settings.theme === t.id && <CheckCircle2 className="w-4 h-4 text-violet-500 shrink-0" />}
                       </div>
                       <span className="text-[10px] opacity-75">{t.desc}</span>
                     </button>

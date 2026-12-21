@@ -406,11 +406,11 @@ Status: ONLINE & RESPONSIVE`
 
         case 'theme': {
           const themeName = (args[0] || '').toLowerCase();
-          if (['light', 'dark', 'oled', 'cyber', 'nord', 'solarized'].includes(themeName)) {
+          if (['light', 'dark', 'oled', 'cyber', 'nord', 'solarized', 'aurora', 'sunset'].includes(themeName)) {
             onUpdateSettings?.({ theme: themeName as any });
             addLog('success', `Theme switched to: ${themeName.toUpperCase()}`);
           } else {
-            addLog('error', 'Usage: theme <light|dark|oled|cyber|nord|solarized>');
+            addLog('error', 'Usage: theme <light|dark|oled|cyber|nord|solarized|aurora|sunset>');
           }
           break;
         }

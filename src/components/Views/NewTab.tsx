@@ -88,13 +88,15 @@ const DEFAULT_BRIEFINGS: BriefingItem[] = [
   },
 ];
 
-const THEME_SWATCHES: Array<{ id: BrowserSettings['theme']; label: string; color: string }> = [
-  { id: 'light', label: 'Clean Light', color: '#f8fafc' },
-  { id: 'dark', label: 'Midnight Dark', color: '#0f172a' },
-  { id: 'nord', label: 'Arctic Nord', color: '#3b4252' },
-  { id: 'solarized', label: 'Warm Solarized', color: '#fdf6e3' },
-  { id: 'oled', label: 'Pure OLED', color: '#000000' },
-  { id: 'cyber', label: 'Cyber Violet', color: '#311d5c' },
+const THEME_SWATCHES: Array<{ id: BrowserSettings['theme']; label: string; color: string; gradient: string }> = [
+  { id: 'light', label: 'Prism Light', color: '#3b82f6', gradient: 'linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899)' },
+  { id: 'sunset', label: 'Sunset Pop', color: '#f97316', gradient: 'linear-gradient(135deg, #f59e0b, #f97316, #f43f5e)' },
+  { id: 'aurora', label: 'Aurora Glow', color: '#14b8a6', gradient: 'linear-gradient(135deg, #10b981, #06b6d4, #a855f7)' },
+  { id: 'cyber', label: 'Cyber Violet', color: '#c084fc', gradient: 'linear-gradient(135deg, #22d3ee, #c084fc, #f472b6)' },
+  { id: 'dark', label: 'Midnight Prism', color: '#38bdf8', gradient: 'linear-gradient(135deg, #0f172a, #38bdf8, #a78bfa)' },
+  { id: 'nord', label: 'Arctic Nord', color: '#88c0d0', gradient: 'linear-gradient(135deg, #88c0d0, #b48ead, #a3be8c)' },
+  { id: 'solarized', label: 'Warm Solarized', color: '#cb4b16', gradient: 'linear-gradient(135deg, #268bd2, #2aa198, #cb4b16)' },
+  { id: 'oled', label: 'Pure OLED', color: '#10b981', gradient: 'linear-gradient(135deg, #000000, #10b981, #06b6d4)' },
 ];
 
 interface NewTabProps {
@@ -449,53 +451,105 @@ export const NewTab: React.FC<NewTabProps> = ({
   const getShortcutIcon = (iconName: string) => {
     switch (iconName) {
       case 'Zap':
-        return <Zap className="w-5 h-5 text-amber-500" />;
+        return <Zap className="w-5 h-5 text-white" />;
       case 'Network':
-        return <Network className="w-5 h-5 text-indigo-500" />;
+        return <Network className="w-5 h-5 text-white" />;
       case 'FileText':
-        return <FileText className="w-5 h-5 text-rose-500" />;
+        return <FileText className="w-5 h-5 text-white" />;
       case 'Scale':
-        return <Scale className="w-5 h-5 text-pink-500" />;
+        return <Scale className="w-5 h-5 text-white" />;
       case 'StickyNote':
-        return <StickyNote className="w-5 h-5 text-emerald-500" />;
+        return <StickyNote className="w-5 h-5 text-white" />;
       case 'Bookmark':
-        return <Bookmark className="w-5 h-5 text-cyan-500" />;
+        return <Bookmark className="w-5 h-5 text-white" />;
       case 'History':
-        return <History className="w-5 h-5 text-purple-500" />;
+        return <History className="w-5 h-5 text-white" />;
       case 'Download':
-        return <Download className="w-5 h-5 text-teal-500" />;
+        return <Download className="w-5 h-5 text-white" />;
       case 'Settings':
-        return <Settings className="w-5 h-5 text-slate-500" />;
+        return <Settings className="w-5 h-5 text-white" />;
       case 'Play':
-        return <Play className="w-5 h-5 text-red-500" />;
+        return <Play className="w-5 h-5 text-white" />;
       case 'Globe':
-        return <Globe className="w-5 h-5 text-sky-500" />;
+        return <Globe className="w-5 h-5 text-white" />;
       case 'Code':
-        return <Code className="w-5 h-5 text-indigo-500" />;
+        return <Code className="w-5 h-5 text-white" />;
       case 'Laptop':
-        return <Laptop className="w-5 h-5 text-blue-500" />;
+        return <Laptop className="w-5 h-5 text-white" />;
       case 'BookOpen':
-        return <BookOpen className="w-5 h-5 text-amber-600" />;
+        return <BookOpen className="w-5 h-5 text-white" />;
       case 'Sparkles':
-        return <Sparkles className="w-5 h-5 text-purple-500" />;
+        return <Sparkles className="w-5 h-5 text-white" />;
       case 'Workflow':
-        return <Workflow className="w-5 h-5 text-indigo-500" />;
+        return <Workflow className="w-5 h-5 text-white" />;
       case 'Terminal':
-        return <Terminal className="w-5 h-5 text-cyan-500" />;
+        return <Terminal className="w-5 h-5 text-white" />;
       case 'Code2':
-        return <Code2 className="w-5 h-5 text-cyan-500" />;
+        return <Code2 className="w-5 h-5 text-white" />;
       case 'Webhook':
-        return <Webhook className="w-5 h-5 text-purple-500" />;
+        return <Webhook className="w-5 h-5 text-white" />;
       case 'Brain':
-        return <Brain className="w-5 h-5 text-indigo-500" />;
+        return <Brain className="w-5 h-5 text-white" />;
       case 'GitCompare':
-        return <GitCompare className="w-5 h-5 text-cyan-500" />;
+        return <GitCompare className="w-5 h-5 text-white" />;
       case 'Wrench':
-        return <Wrench className="w-5 h-5 text-emerald-500" />;
+        return <Wrench className="w-5 h-5 text-white" />;
       case 'Radio':
-        return <Radio className="w-5 h-5 text-blue-500" />;
+        return <Radio className="w-5 h-5 text-white" />;
       default:
-        return <Search className="w-5 h-5 text-blue-500" />;
+        return <Search className="w-5 h-5 text-white" />;
+    }
+  };
+
+  const getShortcutGradient = (iconName: string) => {
+    switch (iconName) {
+      case 'Zap':
+        return 'linear-gradient(135deg, #f59e0b, #f97316)';
+      case 'Network':
+        return 'linear-gradient(135deg, #6366f1, #8b5cf6)';
+      case 'FileText':
+        return 'linear-gradient(135deg, #f43f5e, #ec4899)';
+      case 'Scale':
+        return 'linear-gradient(135deg, #ec4899, #d946ef)';
+      case 'StickyNote':
+        return 'linear-gradient(135deg, #10b981, #14b8a6)';
+      case 'Bookmark':
+        return 'linear-gradient(135deg, #06b6d4, #3b82f6)';
+      case 'History':
+        return 'linear-gradient(135deg, #8b5cf6, #a855f7)';
+      case 'Download':
+        return 'linear-gradient(135deg, #14b8a6, #0ea5e9)';
+      case 'Settings':
+        return 'linear-gradient(135deg, #64748b, #475569)';
+      case 'Play':
+        return 'linear-gradient(135deg, #ef4444, #f97316)';
+      case 'Globe':
+        return 'linear-gradient(135deg, #0ea5e9, #6366f1)';
+      case 'Code':
+      case 'Code2':
+        return 'linear-gradient(135deg, #06b6d4, #6366f1)';
+      case 'Laptop':
+        return 'linear-gradient(135deg, #3b82f6, #2563eb)';
+      case 'BookOpen':
+        return 'linear-gradient(135deg, #f59e0b, #ea580c)';
+      case 'Sparkles':
+        return 'linear-gradient(135deg, #8b5cf6, #ec4899)';
+      case 'Workflow':
+        return 'linear-gradient(135deg, #6366f1, #06b6d4)';
+      case 'Terminal':
+        return 'linear-gradient(135deg, #0ea5e9, #10b981)';
+      case 'Webhook':
+        return 'linear-gradient(135deg, #a855f7, #f43f5e)';
+      case 'Brain':
+        return 'linear-gradient(135deg, #6366f1, #ec4899)';
+      case 'GitCompare':
+        return 'linear-gradient(135deg, #06b6d4, #14b8a6)';
+      case 'Wrench':
+        return 'linear-gradient(135deg, #10b981, #22c55e)';
+      case 'Radio':
+        return 'linear-gradient(135deg, #3b82f6, #06b6d4)';
+      default:
+        return 'linear-gradient(135deg, #3b82f6, #8b5cf6)';
     }
   };
 
@@ -531,7 +585,7 @@ export const NewTab: React.FC<NewTabProps> = ({
   }, [customShortcuts]);
 
   const isDarkSurface =
-    currentTheme === 'dark' || currentTheme === 'oled' || currentTheme === 'nord' || currentTheme === 'cyber';
+    currentTheme === 'dark' || currentTheme === 'oled' || currentTheme === 'nord' || currentTheme === 'cyber' || currentTheme === 'aurora';
 
   const modeHero = {
     google: { title: 'Aksh Search', sub: 'Instant web routing, smart math & local knowledge' },
@@ -578,12 +632,12 @@ export const NewTab: React.FC<NewTabProps> = ({
                   key={swatch.id}
                   type="button"
                   onClick={() => onChangeTheme(swatch.id)}
-                  className={`w-3.5 h-3.5 rounded-full border transition-transform cursor-pointer ${
+                  className={`w-4 h-4 rounded-full border transition-transform cursor-pointer shadow-xs ${
                     currentTheme === swatch.id
-                      ? 'scale-125 ring-2 ring-blue-500 border-white'
-                      : 'border-slate-400/50 hover:scale-110 opacity-80 hover:opacity-100'
+                      ? 'scale-125 ring-2 ring-violet-500 border-white'
+                      : 'border-white/50 hover:scale-110 opacity-85 hover:opacity-100'
                   }`}
-                  style={{ backgroundColor: swatch.color }}
+                  style={{ backgroundImage: swatch.gradient }}
                   title={swatch.label}
                 />
               ))}
@@ -642,7 +696,7 @@ export const NewTab: React.FC<NewTabProps> = ({
           className="flex flex-col items-center space-y-1.5 text-center select-none"
         >
           {searchMode === 'google' ? (
-            <div className="font-display text-5xl sm:text-6xl font-semibold tracking-tight flex items-center justify-center">
+            <div className="font-display text-5xl sm:text-6xl font-bold tracking-tight flex items-center justify-center drop-shadow-sm">
               <span className="text-[#4285F4]">G</span>
               <span className="text-[#EA4335]">o</span>
               <span className="text-[#FBBC05]">o</span>
@@ -651,7 +705,7 @@ export const NewTab: React.FC<NewTabProps> = ({
               <span className="text-[#EA4335]">e</span>
             </div>
           ) : (
-            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight" style={{ color: 'var(--aksh-text)' }}>
+            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight aksh-prism-text">
               {modeHero.title}
             </h1>
           )}
@@ -670,11 +724,11 @@ export const NewTab: React.FC<NewTabProps> = ({
           }}
         >
           {[
-            { id: 'google' as const, label: 'Web', icon: Globe },
-            { id: 'ai' as const, label: 'Gemini AI', icon: Sparkles },
-            { id: 'agent' as const, label: 'Agents', icon: Bot },
-            { id: 'scholar' as const, label: 'Scholar', icon: GraduationCap },
-            { id: 'news' as const, label: 'News', icon: Newspaper },
+            { id: 'google' as const, label: 'Web', icon: Globe, activeBg: 'linear-gradient(135deg, #2563eb, #0ea5e9)' },
+            { id: 'ai' as const, label: 'Gemini AI', icon: Sparkles, activeBg: 'linear-gradient(135deg, #7c3aed, #ec4899)' },
+            { id: 'agent' as const, label: 'Agents', icon: Bot, activeBg: 'linear-gradient(135deg, #c026d3, #f43f5e)' },
+            { id: 'scholar' as const, label: 'Scholar', icon: GraduationCap, activeBg: 'linear-gradient(135deg, #059669, #14b8a6)' },
+            { id: 'news' as const, label: 'News', icon: Newspaper, activeBg: 'linear-gradient(135deg, #f97316, #f59e0b)' },
           ].map((m) => {
             const Icon = m.icon;
             const active = searchMode === m.id;
@@ -684,15 +738,15 @@ export const NewTab: React.FC<NewTabProps> = ({
                 type="button"
                 onClick={() => setSearchMode(m.id)}
                 className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
-                  active ? 'shadow-xs font-semibold' : 'hover:opacity-90'
+                  active ? 'shadow-sm font-semibold text-white' : 'hover:opacity-90'
                 }`}
                 style={
                   active
-                    ? { backgroundColor: 'var(--aksh-surface)', color: 'var(--aksh-text)' }
+                    ? { backgroundImage: m.activeBg }
                     : { color: 'var(--aksh-muted)' }
                 }
               >
-                <Icon className={`w-3.5 h-3.5 ${active ? 'text-blue-500' : ''}`} />
+                <Icon className="w-3.5 h-3.5" />
                 <span>{m.label}</span>
               </button>
             );
@@ -708,7 +762,7 @@ export const NewTab: React.FC<NewTabProps> = ({
         >
           <form
             onSubmit={handleSearch}
-            className="w-full relative flex items-center rounded-2xl px-4 py-2.5 shadow-sm transition-all border focus-within:ring-4 focus-within:ring-blue-500/12 focus-within:border-blue-500"
+            className="w-full relative flex items-center rounded-2xl px-4 py-2.5 shadow-md transition-all border focus-within:ring-4 focus-within:ring-violet-500/20 focus-within:border-violet-500/70"
             style={{
               backgroundColor: 'var(--aksh-surface)',
               borderColor: 'var(--aksh-border)',
@@ -776,7 +830,7 @@ export const NewTab: React.FC<NewTabProps> = ({
 
               <button
                 type="submit"
-                className="w-9 h-9 rounded-xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center transition-colors cursor-pointer shadow-xs shrink-0 ml-1"
+                className="w-9 h-9 rounded-xl aksh-prism-btn flex items-center justify-center cursor-pointer shadow-sm shadow-violet-500/25 shrink-0 ml-1"
                 title="Search"
               >
                 <ArrowRight className="w-4 h-4" />
@@ -1001,17 +1055,16 @@ export const NewTab: React.FC<NewTabProps> = ({
                 title={`${item.title} (${item.url})`}
               >
                 <div
-                  className="w-12 h-12 rounded-2xl border transition-all flex items-center justify-center shadow-xs group-hover:-translate-y-0.5 group-hover:shadow-md group-hover:border-blue-400/60"
+                  className="w-12 h-12 rounded-2xl transition-all flex items-center justify-center shadow-md shadow-black/10 group-hover:-translate-y-1 group-hover:scale-105 group-hover:shadow-lg"
                   style={{
-                    backgroundColor: 'var(--aksh-surface)',
-                    borderColor: 'var(--aksh-border)',
+                    backgroundImage: getShortcutGradient(item.icon),
                   }}
                 >
                   {getShortcutIcon(item.icon)}
                 </div>
                 <span
-                  className="text-[11px] truncate w-full text-center font-medium transition-colors"
-                  style={{ color: 'var(--aksh-muted)' }}
+                  className="text-[11px] truncate w-full text-center font-semibold transition-colors group-hover:text-[var(--aksh-accent)]"
+                  style={{ color: 'var(--aksh-text)' }}
                 >
                   {item.title}
                 </span>
@@ -1173,15 +1226,14 @@ export const NewTab: React.FC<NewTabProps> = ({
                           title={`${item.title} (${item.url})`}
                         >
                           <div
-                            className="w-11 h-11 rounded-xl border group-hover:border-blue-400 transition-all flex items-center justify-center shadow-2xs group-hover:-translate-y-0.5"
+                            className="w-11 h-11 rounded-xl transition-all flex items-center justify-center shadow-sm group-hover:-translate-y-0.5 group-hover:scale-105 group-hover:shadow-md"
                             style={{
-                              backgroundColor: 'var(--aksh-canvas)',
-                              borderColor: 'var(--aksh-border)',
+                              backgroundImage: getShortcutGradient(item.icon),
                             }}
                           >
                             {getShortcutIcon(item.icon)}
                           </div>
-                          <span className="text-[11px] truncate w-full text-center font-medium" style={{ color: 'var(--aksh-muted)' }}>
+                          <span className="text-[11px] truncate w-full text-center font-medium" style={{ color: 'var(--aksh-text)' }}>
                             {item.title}
                           </span>
                         </button>
@@ -1336,43 +1388,51 @@ export const NewTab: React.FC<NewTabProps> = ({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    {briefings.map((b) => (
-                      <div
-                        key={b.id}
-                        className="p-3 rounded-xl border transition-all flex flex-col justify-between space-y-2 group hover:border-purple-400/60"
-                        style={{
-                          backgroundColor: 'var(--aksh-canvas)',
-                          borderColor: 'var(--aksh-border)',
-                        }}
-                      >
-                        <div className="space-y-1">
-                          <span className="text-[11px] font-semibold text-purple-500">{b.tag}</span>
-                          <h5 className="text-xs font-bold line-clamp-2 leading-snug">{b.title}</h5>
-                          <p className="text-[11px] opacity-70 line-clamp-2 leading-relaxed">{b.summary}</p>
-                        </div>
+                    {briefings.map((b, idx) => {
+                      const accents = [
+                        { color: 'text-sky-500', hoverBorder: 'hover:border-sky-400/70', btnHover: 'hover:bg-sky-500/10' },
+                        { color: 'text-fuchsia-500', hoverBorder: 'hover:border-fuchsia-400/70', btnHover: 'hover:bg-fuchsia-500/10' },
+                        { color: 'text-amber-500', hoverBorder: 'hover:border-amber-400/70', btnHover: 'hover:bg-amber-500/10' },
+                      ];
+                      const accent = accents[idx % accents.length];
+                      return (
+                        <div
+                          key={b.id}
+                          className={`p-3 rounded-xl border transition-all flex flex-col justify-between space-y-2 group ${accent.hoverBorder}`}
+                          style={{
+                            backgroundColor: 'var(--aksh-canvas)',
+                            borderColor: 'var(--aksh-border)',
+                          }}
+                        >
+                          <div className="space-y-1">
+                            <span className={`text-[11px] font-semibold ${accent.color}`}>{b.tag}</span>
+                            <h5 className="text-xs font-bold line-clamp-2 leading-snug">{b.title}</h5>
+                            <p className="text-[11px] opacity-75 line-clamp-2 leading-relaxed">{b.summary}</p>
+                          </div>
 
-                        <div className="flex items-center gap-1.5 pt-1">
-                          <button
-                            onClick={() => onOpenResearch(b.query)}
-                            className="flex-1 py-1 px-2 rounded-lg border text-[10px] font-semibold text-purple-500 flex items-center justify-center gap-1 transition-colors cursor-pointer hover:bg-purple-500/10"
-                            style={{ borderColor: 'var(--aksh-border)' }}
-                          >
-                            <Sparkles className="w-3 h-3" />
-                            <span>Deep Research</span>
-                          </button>
-                          {b.sourceUrl && (
+                          <div className="flex items-center gap-1.5 pt-1">
                             <button
-                              onClick={() => onNavigate(b.sourceUrl!)}
-                              className="p-1 rounded-lg border opacity-75 hover:opacity-100 text-[10px] transition-colors cursor-pointer"
+                              onClick={() => onOpenResearch(b.query)}
+                              className={`flex-1 py-1 px-2 rounded-lg border text-[10px] font-semibold ${accent.color} flex items-center justify-center gap-1 transition-colors cursor-pointer ${accent.btnHover}`}
                               style={{ borderColor: 'var(--aksh-border)' }}
-                              title="Open Source"
                             >
-                              <ArrowRight className="w-3 h-3" />
+                              <Sparkles className="w-3 h-3" />
+                              <span>Deep Research</span>
                             </button>
-                          )}
+                            {b.sourceUrl && (
+                              <button
+                                onClick={() => onNavigate(b.sourceUrl!)}
+                                className="p-1 rounded-lg border opacity-75 hover:opacity-100 text-[10px] transition-colors cursor-pointer"
+                                style={{ borderColor: 'var(--aksh-border)' }}
+                                title="Open Source"
+                              >
+                                <ArrowRight className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}

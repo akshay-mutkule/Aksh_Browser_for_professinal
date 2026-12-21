@@ -181,15 +181,23 @@ export const TabBar: React.FC<TabBarProps> = ({
                 e.stopPropagation();
                 setContextMenu({ x: e.clientX, y: e.clientY, tab });
               }}
-              className={`group relative flex items-center gap-2 h-9 px-3 min-w-[120px] max-w-[220px] rounded-t-xl text-xs font-medium cursor-pointer transition-all border-t border-x ${
+              className={`group relative flex items-center gap-2 h-9 px-3 min-w-[120px] max-w-[220px] rounded-t-xl text-xs font-medium cursor-pointer transition-all border-t border-x overflow-hidden ${
                 isActive
                   ? 'bg-[var(--aksh-bg)] text-[var(--aksh-text)] border-[var(--aksh-border)] shadow-xs'
                   : 'bg-[var(--aksh-surface)]/45 text-[var(--aksh-muted)] hover:bg-[var(--aksh-surface-hover)] hover:text-[var(--aksh-text)] border-transparent'
               } ${tab.pinned ? 'min-w-[44px] max-w-[44px] justify-center px-2' : ''}`}
             >
+              {/* Colorful active tab indicator strip */}
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 left-0 right-0 h-[2.5px] aksh-prism-bar"
+                />
+              )}
+
               {/* Loading Spinner or Favicon */}
               {tab.isLoading ? (
-                <div className="w-3.5 h-3.5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin shrink-0" />
+                <div className="w-3.5 h-3.5 border-2 border-violet-500 border-t-transparent rounded-full animate-spin shrink-0" />
               ) : (
                 getTabIcon(tab)
               )}

@@ -164,7 +164,7 @@ export interface ResearchReport {
 
 export interface BrowserSettings {
   // Appearance & Themes
-  theme: 'dark' | 'light' | 'cyber' | 'solarized' | 'nord' | 'oled';
+  theme: 'dark' | 'light' | 'cyber' | 'solarized' | 'nord' | 'oled' | 'aurora' | 'sunset';
   tabLayout?: 'horizontal' | 'vertical';
   showBookmarksBar?: boolean;
   defaultNewTabPage?: 'speed_dial' | 'blank' | 'ai_research';

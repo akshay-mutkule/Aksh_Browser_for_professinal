@@ -1730,20 +1730,13 @@ export function App() {
     <div
       data-theme={settings.theme}
       data-compact={settings.compactMode ? 'true' : 'false'}
-      className={`flex flex-col h-screen w-screen overflow-hidden select-none antialiased transition-colors ${
-        settings.theme === 'dark'
-          ? 'bg-slate-900 text-slate-100'
-          : settings.theme === 'oled'
-          ? 'bg-black text-slate-100'
-          : settings.theme === 'nord'
-          ? 'bg-slate-800 text-sky-100'
-          : settings.theme === 'solarized'
-          ? 'bg-amber-50/50 text-stone-900'
-          : settings.theme === 'cyber'
-          ? 'bg-indigo-950 text-indigo-100'
-          : 'bg-white text-slate-900'
-      } ${settings.dyslexicFont ? 'tracking-wider' : 'font-sans'}`}
+      className={`flex flex-col h-screen w-screen overflow-hidden select-none antialiased transition-colors bg-[var(--aksh-bg)] text-[var(--aksh-text)] ${
+        settings.dyslexicFont ? 'tracking-wider' : 'font-sans'
+      }`}
     >
+      {/* Vivid Prismatic Top Accent Strip */}
+      <div className="h-[3px] w-full shrink-0 aksh-prism-bar" aria-hidden="true" />
+
       {/* Zen Focus Mode Floating Escape Handle */}
       {isZenMode && (
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2 rounded-full bg-slate-950/90 border border-slate-700/80 shadow-2xl backdrop-blur-md text-slate-200 select-none animate-fadeIn">

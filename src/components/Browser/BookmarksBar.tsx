@@ -14,7 +14,7 @@ export const BookmarksBar: React.FC<BookmarksBarProps> = ({
   onOpenBookmarksManager,
 }) => {
   return (
-    <div className="hidden sm:flex h-7 bg-[var(--aksh-chrome)] border-b border-[var(--aksh-border)] px-3 items-center gap-2 overflow-x-auto scrollbar-none text-[11px] select-none text-[var(--aksh-text)] transition-colors">
+    <div className="hidden sm:flex h-7 aksh-chrome-tint border-b border-[var(--aksh-border)] px-3 items-center gap-2 overflow-x-auto scrollbar-none text-[11px] select-none text-[var(--aksh-text)] transition-colors">
       {bookmarks.length === 0 ? (
         <span className="text-[11px] text-[var(--aksh-muted)]">Click the star icon in the address bar to save bookmarks here</span>
       ) : (
@@ -22,7 +22,7 @@ export const BookmarksBar: React.FC<BookmarksBarProps> = ({
           <button
             key={b.id}
             onClick={() => onNavigate(b.url)}
-            className="flex items-center gap-1.5 px-2 py-0.5 rounded-md hover:bg-[var(--aksh-surface-hover)] hover:text-[var(--aksh-text)] transition-colors shrink-0 max-w-[170px] cursor-pointer"
+            className="flex items-center gap-1.5 px-2 py-0.5 rounded-md hover:bg-[var(--aksh-surface)] hover:text-[var(--aksh-accent)] hover:shadow-2xs transition-all shrink-0 max-w-[170px] cursor-pointer"
             title={b.title + ' (' + b.url + ')'}
           >
             {b.url.startsWith('aksh://research') || b.url.startsWith('nexus://research') ? (

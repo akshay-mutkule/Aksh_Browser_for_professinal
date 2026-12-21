@@ -568,18 +568,18 @@ Execute this mission thoroughly with high analytical rigor. Format your response
         className="fixed inset-y-0 right-0 z-50 w-full sm:max-w-md md:relative md:inset-auto md:z-30 md:w-[400px] lg:w-[420px] h-full bg-[var(--aksh-surface)] text-[var(--aksh-text)] border-l border-[var(--aksh-border)] flex flex-col shadow-2xl md:shadow-xl select-text animate-in slide-in-from-right duration-200 transition-colors"
       >
       {/* Sidebar Header */}
-      <div className="px-4 py-3 border-b border-[var(--aksh-border)] bg-[var(--aksh-chrome)] backdrop-blur-md flex items-center justify-between">
+      <div className="px-4 py-3 border-b border-[var(--aksh-border)] aksh-chrome-tint backdrop-blur-md flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-xs">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-blue-500 via-violet-500 to-fuchsia-500 flex items-center justify-center text-white shadow-sm shadow-violet-500/25">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-1.5 relative">
-              <span className="font-display font-bold text-sm text-[var(--aksh-text)]">Aksh AI</span>
+              <span className="font-display font-bold text-sm aksh-prism-text">Aksh AI</span>
               <button
                 type="button"
                 onClick={() => setShowModelMenu(!showModelMenu)}
-                className="flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 hover:bg-blue-500/25 text-blue-500 border border-blue-500/25 cursor-pointer transition-colors"
+                className="flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-violet-500/15 hover:bg-violet-500/25 text-violet-500 border border-violet-500/30 cursor-pointer transition-colors"
                 title="Select Gemini Intelligence Model"
               >
                 <span>
@@ -1199,7 +1199,7 @@ Execute this mission thoroughly with high analytical rigor. Format your response
                   type="button"
                   onClick={() => handleSendMessage()}
                   disabled={!inputPrompt.trim() || isLoading}
-                  className="p-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:hover:bg-blue-600 text-white transition-colors shadow-xs cursor-pointer"
+                  className="p-1.5 rounded-lg aksh-prism-btn disabled:opacity-40 text-white shadow-sm shadow-violet-500/25 cursor-pointer"
                   title="Send message (Enter)"
                 >
                   <Send className="w-4 h-4" />

@@ -620,7 +620,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
   const isInternal = Boolean(activeTab?.url.startsWith('aksh://') || activeTab?.url.startsWith('nexus://'));
 
   return (
-    <div className="h-11 bg-[var(--aksh-chrome)] border-b border-[var(--aksh-border)] px-3 flex items-center gap-2 relative z-10 select-none text-[var(--aksh-text)] transition-colors">
+    <div className="h-11 aksh-chrome-tint border-b border-[var(--aksh-border)] px-3 flex items-center gap-2 relative z-10 select-none text-[var(--aksh-text)] transition-colors">
       {/* Navigation Buttons */}
       <div className="flex items-center gap-1">
         {onToggleTabLayout && (
@@ -679,8 +679,8 @@ export const AddressBar: React.FC<AddressBarProps> = ({
           <div
             className={`flex items-center gap-2 h-8 px-3 rounded-xl border text-xs transition-all ${
               isFocused
-                ? 'bg-[var(--aksh-surface)] border-blue-500 ring-2 ring-blue-500/20 text-[var(--aksh-text)] shadow-sm'
-                : 'bg-[var(--aksh-surface)] border-[var(--aksh-border)] hover:border-blue-500/40 text-[var(--aksh-text)]'
+                ? 'bg-[var(--aksh-surface)] border-violet-500/70 ring-2 ring-violet-500/20 text-[var(--aksh-text)] shadow-sm'
+                : 'bg-[var(--aksh-surface)] border-[var(--aksh-border)] hover:border-violet-400/50 text-[var(--aksh-text)]'
             }`}
           >
             {/* Security Indicator & Popover Trigger */}
@@ -834,7 +834,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                 <button
                   type="button"
                   onClick={onQuickSummarize}
-                  className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-500/15 hover:bg-blue-500/25 text-blue-500 border border-blue-500/25 transition-all font-sans text-[11px] font-semibold cursor-pointer"
+                  className="flex items-center gap-1 px-2 py-0.5 rounded-md aksh-prism-btn shadow-2xs transition-all font-sans text-[11px] font-semibold cursor-pointer"
                   title="Summarize Page with Aksh AI"
                 >
                   <Sparkles className="w-3 h-3" />
@@ -1320,30 +1320,35 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                 <div className="px-3 py-2 space-y-4 text-xs">
                   {/* Theme / Appearance */}
                   <div>
-                    <div className="font-bold text-slate-700 uppercase tracking-wider text-[10px] mb-1.5 flex items-center gap-1.5">
-                      <Palette className="w-3 h-3 text-indigo-600" />
+                    <div className="font-bold text-[var(--aksh-muted)] uppercase tracking-wider text-[10px] mb-1.5 flex items-center gap-1.5">
+                      <Palette className="w-3 h-3 text-fuchsia-500" />
                       <span>Appearance & Theme</span>
                     </div>
-                    <div className="grid grid-cols-3 gap-1.5">
+                    <div className="grid grid-cols-2 gap-1.5">
                       {[
-                        { id: 'light', label: 'Light', icon: Sun },
-                        { id: 'dark', label: 'Dark', icon: Moon },
-                        { id: 'nord', label: 'Nord', icon: Globe },
-                        { id: 'solarized', label: 'Solarized', icon: Sun },
-                        { id: 'oled', label: 'OLED', icon: Moon },
-                        { id: 'cyber', label: 'Cyber', icon: Sparkles },
+                        { id: 'light', label: 'Prism Light', grad: 'linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899)' },
+                        { id: 'sunset', label: 'Sunset', grad: 'linear-gradient(135deg, #f59e0b, #f97316, #f43f5e)' },
+                        { id: 'aurora', label: 'Aurora', grad: 'linear-gradient(135deg, #10b981, #06b6d4, #a855f7)' },
+                        { id: 'cyber', label: 'Cyber', grad: 'linear-gradient(135deg, #22d3ee, #c084fc, #f472b6)' },
+                        { id: 'dark', label: 'Midnight', grad: 'linear-gradient(135deg, #0f172a, #38bdf8, #a78bfa)' },
+                        { id: 'nord', label: 'Nord', grad: 'linear-gradient(135deg, #88c0d0, #b48ead, #a3be8c)' },
+                        { id: 'solarized', label: 'Solarized', grad: 'linear-gradient(135deg, #268bd2, #2aa198, #cb4b16)' },
+                        { id: 'oled', label: 'OLED', grad: 'linear-gradient(135deg, #000000, #10b981, #06b6d4)' },
                       ].map((t) => (
                         <button
                           key={t.id}
                           onClick={() => onUpdateSettings && onUpdateSettings({ theme: t.id as any })}
-                          className={`py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
+                          className={`py-1.5 px-2.5 rounded-xl flex items-center gap-2 border transition-all cursor-pointer ${
                             settings?.theme === t.id
-                              ? 'bg-indigo-50 border-indigo-300 text-indigo-800 font-bold shadow-2xs'
-                              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                              ? 'bg-[var(--aksh-surface-hover)] border-[var(--aksh-accent)] text-[var(--aksh-text)] font-bold shadow-2xs'
+                              : 'bg-[var(--aksh-surface)] border-[var(--aksh-border)] text-[var(--aksh-muted)] hover:bg-[var(--aksh-surface-hover)] hover:text-[var(--aksh-text)]'
                           }`}
                         >
-                          <t.icon className="w-3.5 h-3.5" />
-                          <span>{t.label}</span>
+                          <span
+                            className="w-3.5 h-3.5 rounded-full shrink-0 border border-white/40 shadow-2xs"
+                            style={{ backgroundImage: t.grad }}
+                          />
+                          <span className="truncate">{t.label}</span>
                         </button>
                       ))}
                     </div>

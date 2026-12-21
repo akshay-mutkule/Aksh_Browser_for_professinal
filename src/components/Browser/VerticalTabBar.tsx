@@ -174,7 +174,7 @@ export const VerticalTabBar: React.FC<VerticalTabBarProps> = ({
         {/* New Tab Button */}
         <button
           onClick={onNewTab}
-          className="p-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-all cursor-pointer mb-3"
+          className="p-2 rounded-xl aksh-prism-btn shadow-sm transition-all cursor-pointer mb-3"
           title="New Tab (Ctrl+T)"
         >
           <Plus className="w-4 h-4" />
@@ -214,10 +214,10 @@ export const VerticalTabBar: React.FC<VerticalTabBarProps> = ({
       {/* Top Header: Collapse button, Workspace title, and New Tab */}
       <div className="p-3 border-b border-[var(--aksh-border)] flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-5 h-5 rounded-md bg-blue-600 flex items-center justify-center text-white text-[10px] font-black">
+          <div className="w-5 h-5 rounded-md bg-gradient-to-br from-blue-500 via-violet-500 to-fuchsia-500 flex items-center justify-center text-white text-[10px] font-black shadow-xs">
             A
           </div>
-          <span className="font-display text-xs font-bold text-[var(--aksh-text)] tracking-tight">Vertical Tabs</span>
+          <span className="font-display text-xs font-bold aksh-prism-text tracking-tight">Vertical Tabs</span>
           <span className="text-[10px] font-mono text-[var(--aksh-muted)]">{tabs.length}</span>
         </div>
 

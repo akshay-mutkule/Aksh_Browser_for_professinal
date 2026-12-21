@@ -3,92 +3,170 @@
 :root,
 [data-theme="light"] {
   --aksh-bg: #ffffff;
-  --aksh-canvas: #f8fafc;
-  --aksh-chrome: #f1f5f9;
+  --aksh-canvas: #f8faff;
+  --aksh-chrome: #f1f5ff;
   --aksh-surface: #ffffff;
-  --aksh-surface-hover: #f1f5f9;
-  --aksh-border: #e2e8f0;
+  --aksh-surface-hover: #f0f4ff;
+  --aksh-border: #dce4f7;
   --aksh-text: #0f172a;
-  --aksh-muted: #64748b;
+  --aksh-muted: #52607a;
   --aksh-accent: #2563eb;
-  --aksh-glow-a: rgba(37, 99, 235, 0.08);
-  --aksh-glow-b: rgba(79, 70, 229, 0.06);
-  --aksh-grid-dot: rgba(15, 23, 42, 0.06);
+  --aksh-accent-2: #8b5cf6;
+  --aksh-accent-3: #ec4899;
+  --aksh-glow-a: rgba(56, 189, 248, 0.24);
+  --aksh-glow-b: rgba(168, 85, 247, 0.20);
+  --aksh-glow-c: rgba(251, 146, 60, 0.18);
+  --aksh-glow-d: rgba(52, 211, 153, 0.16);
+  --aksh-grid-dot: rgba(79, 70, 229, 0.09);
+  --aksh-prism: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 35%, #ec4899 70%, #f59e0b 100%);
+  --aksh-prism-soft: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(139, 92, 246, 0.14), rgba(236, 72, 153, 0.12));
 }
 
 [data-theme="dark"] {
-  --aksh-bg: #0b1120;
-  --aksh-canvas: #0f172a;
-  --aksh-chrome: #090e1a;
-  --aksh-surface: #1e293b;
-  --aksh-surface-hover: #273549;
-  --aksh-border: #1e293b;
-  --aksh-text: #f1f5f9;
-  --aksh-muted: #94a3b8;
+  --aksh-bg: #0b1021;
+  --aksh-canvas: #0f152c;
+  --aksh-chrome: #090d1b;
+  --aksh-surface: #17203a;
+  --aksh-surface-hover: #212d50;
+  --aksh-border: #253359;
+  --aksh-text: #f1f5ff;
+  --aksh-muted: #9eb0d6;
   --aksh-accent: #38bdf8;
-  --aksh-glow-a: rgba(56, 189, 248, 0.12);
-  --aksh-glow-b: rgba(99, 102, 241, 0.12);
-  --aksh-grid-dot: rgba(148, 163, 184, 0.08);
+  --aksh-accent-2: #a78bfa;
+  --aksh-accent-3: #f472b6;
+  --aksh-glow-a: rgba(56, 189, 248, 0.24);
+  --aksh-glow-b: rgba(167, 139, 250, 0.22);
+  --aksh-glow-c: rgba(244, 114, 182, 0.18);
+  --aksh-glow-d: rgba(45, 212, 191, 0.16);
+  --aksh-grid-dot: rgba(165, 180, 252, 0.11);
+  --aksh-prism: linear-gradient(90deg, #38bdf8 0%, #a78bfa 35%, #f472b6 70%, #fbbf24 100%);
+  --aksh-prism-soft: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(167, 139, 250, 0.16), rgba(244, 114, 182, 0.14));
+}
+
+[data-theme="aurora"] {
+  --aksh-bg: #06181f;
+  --aksh-canvas: #082029;
+  --aksh-chrome: #05131a;
+  --aksh-surface: #0d2b36;
+  --aksh-surface-hover: #133b4a;
+  --aksh-border: #194b5e;
+  --aksh-text: #ecfeff;
+  --aksh-muted: #8cd3df;
+  --aksh-accent: #14b8a6;
+  --aksh-accent-2: #38bdf8;
+  --aksh-accent-3: #a855f7;
+  --aksh-glow-a: rgba(20, 184, 166, 0.28);
+  --aksh-glow-b: rgba(56, 189, 248, 0.24);
+  --aksh-glow-c: rgba(168, 85, 247, 0.22);
+  --aksh-glow-d: rgba(132, 204, 22, 0.18);
+  --aksh-grid-dot: rgba(45, 212, 191, 0.11);
+  --aksh-prism: linear-gradient(90deg, #10b981 0%, #06b6d4 35%, #3b82f6 68%, #a855f7 100%);
+  --aksh-prism-soft: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(6, 182, 212, 0.16), rgba(168, 85, 247, 0.16));
+}
+
+[data-theme="sunset"] {
+  --aksh-bg: #fff9f5;
+  --aksh-canvas: #fff6f0;
+  --aksh-chrome: #fff0e6;
+  --aksh-surface: #ffffff;
+  --aksh-surface-hover: #ffefe5;
+  --aksh-border: #f8d4be;
+  --aksh-text: #3a1728;
+  --aksh-muted: #855264;
+  --aksh-accent: #f97316;
+  --aksh-accent-2: #ec4899;
+  --aksh-accent-3: #eab308;
+  --aksh-glow-a: rgba(251, 146, 60, 0.28);
+  --aksh-glow-b: rgba(244, 63, 94, 0.22);
+  --aksh-glow-c: rgba(250, 204, 21, 0.22);
+  --aksh-glow-d: rgba(192, 132, 252, 0.16);
+  --aksh-grid-dot: rgba(236, 72, 153, 0.1);
+  --aksh-prism: linear-gradient(90deg, #f59e0b 0%, #f97316 32%, #f43f5e 68%, #a855f7 100%);
+  --aksh-prism-soft: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(249, 115, 22, 0.14), rgba(244, 63, 94, 0.14));
 }
 
 [data-theme="oled"] {
   --aksh-bg: #000000;
-  --aksh-canvas: #050505;
+  --aksh-canvas: #050507;
   --aksh-chrome: #000000;
-  --aksh-surface: #111114;
-  --aksh-surface-hover: #1c1c21;
-  --aksh-border: #1f1f26;
+  --aksh-surface: #0f1016;
+  --aksh-surface-hover: #191b26;
+  --aksh-border: #232638;
   --aksh-text: #f8fafc;
-  --aksh-muted: #a1a1aa;
+  --aksh-muted: #a1a8c0;
   --aksh-accent: #10b981;
-  --aksh-glow-a: rgba(16, 185, 129, 0.11);
-  --aksh-glow-b: rgba(6, 182, 212, 0.08);
-  --aksh-grid-dot: rgba(255, 255, 255, 0.07);
+  --aksh-accent-2: #06b6d4;
+  --aksh-accent-3: #f43f5e;
+  --aksh-glow-a: rgba(16, 185, 129, 0.24);
+  --aksh-glow-b: rgba(6, 182, 212, 0.20);
+  --aksh-glow-c: rgba(244, 63, 94, 0.14);
+  --aksh-glow-d: rgba(168, 85, 247, 0.14);
+  --aksh-grid-dot: rgba(52, 211, 153, 0.1);
+  --aksh-prism: linear-gradient(90deg, #10b981 0%, #06b6d4 40%, #8b5cf6 75%, #f43f5e 100%);
+  --aksh-prism-soft: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 182, 212, 0.14), rgba(244, 63, 94, 0.12));
 }
 
 [data-theme="nord"] {
   --aksh-bg: #2e3440;
-  --aksh-canvas: #2e3440;
-  --aksh-chrome: #242933;
+  --aksh-canvas: #2b313d;
+  --aksh-chrome: #232833;
   --aksh-surface: #3b4252;
-  --aksh-surface-hover: #434c5e;
-  --aksh-border: #434c5e;
+  --aksh-surface-hover: #465066;
+  --aksh-border: #4c566a;
   --aksh-text: #eceff4;
-  --aksh-muted: #d8dee9;
+  --aksh-muted: #cfd7e6;
   --aksh-accent: #88c0d0;
-  --aksh-glow-a: rgba(136, 192, 208, 0.14);
-  --aksh-glow-b: rgba(129, 161, 193, 0.10);
-  --aksh-grid-dot: rgba(216, 222, 233, 0.08);
+  --aksh-accent-2: #b48ead;
+  --aksh-accent-3: #a3be8c;
+  --aksh-glow-a: rgba(136, 192, 208, 0.26);
+  --aksh-glow-b: rgba(180, 142, 173, 0.22);
+  --aksh-glow-c: rgba(235, 203, 139, 0.16);
+  --aksh-glow-d: rgba(163, 190, 140, 0.16);
+  --aksh-grid-dot: rgba(136, 192, 208, 0.1);
+  --aksh-prism: linear-gradient(90deg, #88c0d0 0%, #81a1c1 30%, #b48ead 60%, #ebcb8b 85%, #a3be8c 100%);
+  --aksh-prism-soft: linear-gradient(135deg, rgba(136, 192, 208, 0.18), rgba(180, 142, 173, 0.16), rgba(163, 190, 140, 0.14));
 }
 
 [data-theme="solarized"] {
   --aksh-bg: #fdf6e3;
-  --aksh-canvas: #fdf6e3;
-  --aksh-chrome: #eee8d5;
-  --aksh-surface: #fffdf7;
-  --aksh-surface-hover: #f5efdc;
-  --aksh-border: #e2dac2;
+  --aksh-canvas: #fbf2d9;
+  --aksh-chrome: #eee6cf;
+  --aksh-surface: #fffdf6;
+  --aksh-surface-hover: #f5ecce;
+  --aksh-border: #e0d4b2;
   --aksh-text: #073642;
-  --aksh-muted: #586e75;
+  --aksh-muted: #4c646b;
   --aksh-accent: #268bd2;
-  --aksh-glow-a: rgba(38, 139, 210, 0.08);
-  --aksh-glow-b: rgba(181, 137, 0, 0.07);
-  --aksh-grid-dot: rgba(7, 54, 66, 0.06);
+  --aksh-accent-2: #cb4b16;
+  --aksh-accent-3: #2aa198;
+  --aksh-glow-a: rgba(38, 139, 210, 0.20);
+  --aksh-glow-b: rgba(203, 75, 22, 0.16);
+  --aksh-glow-c: rgba(42, 161, 152, 0.16);
+  --aksh-glow-d: rgba(181, 137, 0, 0.16);
+  --aksh-grid-dot: rgba(38, 139, 210, 0.08);
+  --aksh-prism: linear-gradient(90deg, #268bd2 0%, #2aa198 33%, #b58900 66%, #cb4b16 100%);
+  --aksh-prism-soft: linear-gradient(135deg, rgba(38, 139, 210, 0.14), rgba(42, 161, 152, 0.14), rgba(203, 75, 22, 0.12));
 }
 
 [data-theme="cyber"] {
-  --aksh-bg: #0f0720;
-  --aksh-canvas: #130929;
-  --aksh-chrome: #0a0417;
-  --aksh-surface: #1e103c;
-  --aksh-surface-hover: #2b1854;
-  --aksh-border: #311d5c;
-  --aksh-text: #f3e8ff;
-  --aksh-muted: #c4b5fd;
+  --aksh-bg: #0f0722;
+  --aksh-canvas: #14092d;
+  --aksh-chrome: #0a0418;
+  --aksh-surface: #1f1142;
+  --aksh-surface-hover: #2d1a5e;
+  --aksh-border: #3c227a;
+  --aksh-text: #f5ebff;
+  --aksh-muted: #cbb8ff;
   --aksh-accent: #c084fc;
-  --aksh-glow-a: rgba(192, 132, 252, 0.16);
-  --aksh-glow-b: rgba(34, 211, 238, 0.12);
-  --aksh-grid-dot: rgba(192, 132, 252, 0.09);
+  --aksh-accent-2: #22d3ee;
+  --aksh-accent-3: #f472b6;
+  --aksh-glow-a: rgba(192, 132, 252, 0.30);
+  --aksh-glow-b: rgba(34, 211, 238, 0.24);
+  --aksh-glow-c: rgba(244, 114, 182, 0.22);
+  --aksh-glow-d: rgba(250, 204, 21, 0.14);
+  --aksh-grid-dot: rgba(192, 132, 252, 0.12);
+  --aksh-prism: linear-gradient(90deg, #22d3ee 0%, #818cf8 32%, #c084fc 64%, #f472b6 100%);
+  --aksh-prism-soft: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(192, 132, 252, 0.18), rgba(244, 114, 182, 0.16));
 }
 
 @layer base {
@@ -116,10 +194,44 @@
 .aksh-ambient-backdrop {
   background-color: var(--aksh-canvas);
   background-image:
-    radial-gradient(60% 45% at 50% 0%, var(--aksh-glow-a), transparent 70%),
-    radial-gradient(45% 40% at 85% 25%, var(--aksh-glow-b), transparent 65%),
+    radial-gradient(52% 42% at 18% 10%, var(--aksh-glow-a), transparent 68%),
+    radial-gradient(48% 40% at 84% 16%, var(--aksh-glow-b), transparent 65%),
+    radial-gradient(52% 44% at 78% 88%, var(--aksh-glow-c), transparent 66%),
+    radial-gradient(46% 38% at 14% 84%, var(--aksh-glow-d), transparent 64%),
     radial-gradient(circle, var(--aksh-grid-dot) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+}
+
+.aksh-prism-bar {
+  background-image: var(--aksh-prism);
+}
+
+.aksh-prism-text {
+  background-image: var(--aksh-prism);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.aksh-prism-btn {
+  background-image: var(--aksh-prism);
+  background-size: 160% 160%;
+  background-position: 0% 50%;
+  color: #ffffff;
+  transition: background-position 250ms ease, transform 160ms ease, filter 160ms ease;
+}
+.aksh-prism-btn:hover {
+  background-position: 100% 50%;
+  filter: brightness(1.06);
+}
+
+.aksh-prism-soft {
+  background-image: var(--aksh-prism-soft);
+}
+
+.aksh-chrome-tint {
+  background-color: var(--aksh-chrome);
+  background-image: linear-gradient(90deg, var(--aksh-glow-a) 0%, transparent 40%, var(--aksh-glow-b) 100%);
 }
 
 /* Custom Scrollbar for Browser UI */

@@ -114,17 +114,17 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   };
 
   return (
-    <div className="h-10 bg-[var(--aksh-chrome)] text-[var(--aksh-text)] flex items-center justify-between select-none border-b border-[var(--aksh-border)] relative z-20 px-2 transition-colors">
+    <div className="h-10 aksh-chrome-tint text-[var(--aksh-text)] flex items-center justify-between select-none border-b border-[var(--aksh-border)] relative z-20 px-2 transition-colors">
       {/* Brand Icon (Always visible - Click to go Home) */}
       <button
         onClick={onGoHome}
         className="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-[var(--aksh-surface-hover)] transition-colors shrink-0 cursor-pointer group"
         title="Aksh AI Browser - Go to Home Page (New Tab)"
       >
-        <div className="w-4 h-4 rounded bg-blue-600 group-hover:bg-blue-700 flex items-center justify-center text-white text-[9px] font-black shadow-xs transition-colors">
+        <div className="w-5 h-5 rounded-md bg-gradient-to-br from-blue-500 via-violet-500 to-fuchsia-500 flex items-center justify-center text-white text-[10px] font-black shadow-sm shadow-violet-500/30 transition-transform group-hover:scale-105">
           A
         </div>
-        <span className="font-display text-xs font-bold text-[var(--aksh-text)] group-hover:text-blue-500 tracking-tight hidden sm:inline transition-colors">
+        <span className="font-display text-xs font-bold aksh-prism-text tracking-tight hidden sm:inline">
           Aksh
         </span>
       </button>
@@ -229,10 +229,10 @@ export const TitleBar: React.FC<TitleBarProps> = ({
         {onOpenTour && (
           <button
             onClick={onOpenTour}
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--aksh-surface)] hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-text)] border border-[var(--aksh-border)] shadow-2xs transition-colors cursor-pointer"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-[var(--aksh-surface)] hover:bg-amber-500/10 text-[var(--aksh-text)] border border-[var(--aksh-border)] hover:border-amber-400/50 shadow-2xs transition-colors cursor-pointer"
             title="Interactive User Guide & Feature Tour"
           >
-            <HelpCircle className="w-3.5 h-3.5 text-[var(--aksh-muted)]" />
+            <HelpCircle className="w-3.5 h-3.5 text-amber-500" />
             <span className="hidden md:inline">Guide</span>
           </button>
         )}
@@ -294,14 +294,14 @@ export const TitleBar: React.FC<TitleBarProps> = ({
 
         <button
           onClick={onToggleAiSidebar}
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all duration-200 shadow-xs cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all duration-200 shadow-sm cursor-pointer ${
             isAiSidebarOpen
-              ? 'bg-blue-600 text-white shadow-blue-500/25 ring-2 ring-blue-500/20'
-              : 'bg-[var(--aksh-surface)] hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-text)] border border-[var(--aksh-border)]'
+              ? 'aksh-prism-btn shadow-violet-500/30 ring-2 ring-violet-400/30'
+              : 'bg-[var(--aksh-surface)] hover:bg-violet-500/10 text-[var(--aksh-text)] border border-[var(--aksh-border)] hover:border-violet-400/60'
           }`}
           title="Toggle Aksh AI Assistant (Ctrl+K)"
         >
-          <Sparkles className={`w-3.5 h-3.5 ${isAiSidebarOpen ? 'text-amber-200' : 'text-blue-500'}`} />
+          <Sparkles className={`w-3.5 h-3.5 ${isAiSidebarOpen ? 'text-white' : 'text-violet-500'}`} />
           <span className="hidden md:inline">Aksh AI</span>
         </button>
 
