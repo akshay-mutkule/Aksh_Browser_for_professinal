@@ -888,8 +888,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       // Direct to Google Search option
       dynamicCommands.push({
         id: 'direct-to-google',
-        title: `Search on Google: "${trimmed}"`,
-        subtitle: 'Direct query to live Google Search index',
+        title: `Search with Aksh: "${trimmed}"`,
+        subtitle: 'Direct query to live Aksh Search index',
         category: 'Web Search',
         icon: Globe,
         iconColor: 'text-blue-600',
@@ -1062,7 +1062,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               <Search className="w-8 h-8 text-[var(--aksh-muted)] mx-auto" />
               <p className="text-sm font-bold text-[var(--aksh-text)]">No matching commands found</p>
               <p className="text-xs text-[var(--aksh-muted)]">
-                Press <kbd className="px-1.5 py-0.5 bg-[var(--aksh-chrome)] border border-[var(--aksh-border)] rounded font-mono text-[var(--aksh-text)] font-bold">Enter</kbd> to search Google or navigate to "{query}"
+                Press <kbd className="px-1.5 py-0.5 bg-[var(--aksh-chrome)] border border-[var(--aksh-border)] rounded font-mono text-[var(--aksh-text)] font-bold">Enter</kbd> to search Aksh or navigate to "{query}"
               </p>
             </div>
           ) : (

@@ -187,7 +187,7 @@ export const VoiceAssistantHud: React.FC<VoiceAssistantHudProps> = ({
 
     if (clean.includes('search') || clean.includes('google')) {
       const query = clean.replace(/^(?:search|google|find)\s*(?:for)?\s*/i, '').trim();
-      const reply = `Searching Google for ${query}...`;
+      const reply = `Searching Aksh for ${query}...`;
       setAiVoiceReply(reply);
       speakReply(reply);
       setTimeout(() => {

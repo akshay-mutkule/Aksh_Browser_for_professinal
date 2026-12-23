@@ -29,13 +29,13 @@ export const SAMPLE_WEBSITES: Record<string, MockWebsite> = {
   'https://www.google.com': {
     url: 'https://www.google.com',
     domain: 'google.com',
-    title: 'Google Search',
+    title: 'Aksh Search',
     favicon: 'https://www.google.com/s2/favicons?domain=google.com&sz=64',
     category: 'docs',
-    description: "Search the world's information, including webpages, images, videos and more with Google.",
-    extractedText: `Google Web Search & AI Overview
+    description: "Search the world's information, including webpages, images, videos and more with Aksh.",
+    extractedText: `Aksh Web Search & AI Overview
 Search the world's information with Aksh AI Browser.
-Google Search is fully integrated with deep grounding, real-time query acceleration, and multi-source synthesis.
+Aksh Search is fully integrated with deep grounding, real-time query acceleration, and multi-source synthesis.
 
 Key Capabilities:
 - Instant search suggestions and fast web crawling
@@ -43,12 +43,12 @@ Key Capabilities:
 - Distraction-free clean reader view for articles and papers
 - Cross-tab document comparison and Cornell note taking`,
     content: {
-      author: 'Google Search',
+      author: 'Aksh Search',
       publishedDate: '2026',
       sections: [
         {
           heading: 'Aksh AI Web Search Hub',
-          body: 'Google Search is integrated with the Aksh omnibox. You can type any keyword directly into the search bar, toggle AI mode for autonomous multi-source synthesis, or navigate directly to any web destination.',
+          body: 'Aksh Search is integrated with the Aksh omnibox. You can type any keyword directly into the search bar, toggle AI mode for autonomous multi-source synthesis, or navigate directly to any web destination.',
           list: [
             'Deep Research Autonomous Synthesis (Zap icon)',
             'Interactive Concept Mindmapping (Network icon)',
@@ -62,19 +62,19 @@ Key Capabilities:
   'https://www.google.com/': {
     url: 'https://www.google.com/',
     domain: 'google.com',
-    title: 'Google Search',
+    title: 'Aksh Search',
     favicon: 'https://www.google.com/s2/favicons?domain=google.com&sz=64',
     category: 'docs',
-    description: "Search the world's information, including webpages, images, videos and more with Google.",
-    extractedText: `Google Web Search & AI Overview
+    description: "Search the world's information, including webpages, images, videos and more with Aksh.",
+    extractedText: `Aksh Web Search & AI Overview
 Search the world's information with Aksh AI Browser.`,
     content: {
-      author: 'Google Search',
+      author: 'Aksh Search',
       publishedDate: '2026',
       sections: [
         {
           heading: 'Aksh AI Web Search Hub',
-          body: 'Google Search is integrated with the Aksh omnibox. You can type any keyword directly into the search bar.',
+          body: 'Aksh Search is integrated with the Aksh omnibox. You can type any keyword directly into the search bar.',
         },
       ],
     },
@@ -432,7 +432,7 @@ export const SPEED_DIAL_SHORTCUTS = [
   { id: 'app-diff', title: 'Semantic Diff', url: 'aksh://diff', icon: 'GitCompare', color: 'bg-cyan-700' },
   { id: 'app-tools', title: 'Micro-Tools', url: 'aksh://tools', icon: 'Wrench', color: 'bg-cyan-600' },
   { id: 'app-network', title: 'Network Radar', url: 'aksh://network', icon: 'Radio', color: 'bg-blue-700' },
-  { id: 'app-search', title: 'Google Search', url: 'https://www.google.com', icon: 'Search', color: 'bg-blue-600' },
+  { id: 'app-search', title: 'Aksh Search', url: 'https://www.google.com', icon: 'Search', color: 'bg-blue-600' },
   { id: 'app-sandbox', title: 'Code Sandbox', url: 'aksh://sandbox', icon: 'Code2', color: 'bg-cyan-600' },
   { id: 'app-apibuilder', title: 'API Generator', url: 'aksh://apibuilder', icon: 'Webhook', color: 'bg-purple-600' },
   { id: 'app-workflows', title: 'Workflow Studio', url: 'aksh://workflows', icon: 'Workflow', color: 'bg-indigo-600' },

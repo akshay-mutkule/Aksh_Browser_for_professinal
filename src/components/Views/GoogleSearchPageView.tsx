@@ -374,74 +374,72 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
 
   return (
     <div className="h-full overflow-y-auto bg-white select-text font-sans antialiased text-slate-800">
-      {/* 1. Google Top Navigation Bar */}
-      <div className="sticky top-0 bg-white/95 backdrop-blur-md border-b border-slate-200 z-30 px-4 sm:px-8 py-3.5 shadow-2xs">
+      {/* 1. Aksh Search Top Navigation Bar */}
+      <div className="sticky top-0 bg-[var(--aksh-surface)]/95 backdrop-blur-md border-b border-[var(--aksh-border)] z-30 px-4 sm:px-8 py-3.5 shadow-2xs">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-4 justify-between">
           <div className="flex items-center gap-6 w-full md:w-auto">
-            {/* Authentic Google Colorful Wordmark */}
+            {/* Colorful Prismatic Aksh Wordmark */}
             <div
-              onClick={() => onNavigate('https://www.google.com')}
-              className="text-2xl font-bold tracking-tight cursor-pointer select-none shrink-0 flex items-center"
-              title="Google Search"
+              onClick={() => onNavigate('aksh://newtab')}
+              className="font-display text-2xl font-bold tracking-tight cursor-pointer select-none shrink-0 flex items-center"
+              title="Aksh Search"
             >
-              <span className="text-[#4285F4]">G</span>
-              <span className="text-[#EA4335]">o</span>
-              <span className="text-[#FBBC05]">o</span>
-              <span className="text-[#4285F4]">g</span>
-              <span className="text-[#34A853]">l</span>
-              <span className="text-[#EA4335]">e</span>
+              <span className="text-[#3b82f6]">A</span>
+              <span className="text-[#8b5cf6]">k</span>
+              <span className="text-[#ec4899]">s</span>
+              <span className="text-[#f59e0b]">h</span>
             </div>
 
-            {/* Google Search Pill Input */}
+            {/* Aksh Search Pill Input */}
             <form onSubmit={handleSearchSubmit} className="flex-1 md:w-[560px]">
-              <div className="relative flex items-center bg-white border border-slate-300 hover:border-slate-400 focus-within:border-blue-500 focus-within:shadow-md rounded-full px-4 py-2 transition-all shadow-xs">
-                <Search className="w-4 h-4 text-slate-400 mr-2.5 shrink-0" />
+              <div className="relative flex items-center bg-[var(--aksh-canvas)] border border-[var(--aksh-border)] hover:border-violet-400/70 focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-500/20 rounded-full px-4 py-2 transition-all shadow-xs">
+                <Search className="w-4 h-4 text-[var(--aksh-muted)] mr-2.5 shrink-0" />
                 <input
                   type="text"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
-                  placeholder="Search Google or type a URL..."
-                  className="w-full bg-transparent text-sm text-slate-900 outline-none pr-8 font-medium"
+                  placeholder="Search Aksh or type a URL..."
+                  className="w-full bg-transparent text-sm text-[var(--aksh-text)] outline-none pr-8 font-medium"
                 />
                 {searchInput && (
                   <button
                     type="button"
                     onClick={() => setSearchInput('')}
-                    className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer mr-1"
+                    className="p-1 text-[var(--aksh-muted)] hover:text-[var(--aksh-text)] cursor-pointer mr-1"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 )}
-                <div className="flex items-center gap-1 border-l border-slate-200 pl-2 shrink-0">
+                <div className="flex items-center gap-1 border-l border-[var(--aksh-border)] pl-2 shrink-0">
                   <button
                     type="button"
                     onClick={handleStartVoiceSearch}
                     title="Search by voice"
-                    className="p-1.5 rounded-full hover:bg-slate-100 cursor-pointer transition-colors"
+                    className="p-1.5 rounded-full hover:bg-[var(--aksh-surface-hover)] cursor-pointer transition-colors"
                   >
-                    <Mic className="w-4 h-4 text-[#4285F4]" />
+                    <Mic className="w-4 h-4 text-violet-500" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsLensModalOpen(true)}
-                    title="Search by image (Google Lens)"
-                    className="p-1.5 rounded-full hover:bg-slate-100 cursor-pointer transition-colors"
+                    title="Search by image (Aksh Lens)"
+                    className="p-1.5 rounded-full hover:bg-[var(--aksh-surface-hover)] cursor-pointer transition-colors"
                   >
-                    <Camera className="w-4 h-4 text-[#EA4335]" />
+                    <Camera className="w-4 h-4 text-pink-500" />
                   </button>
                 </div>
               </div>
             </form>
           </div>
 
-          {/* Quick Direct-to-Real-Google Action & AI Tools */}
+          {/* Quick External & AI Research Actions */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => onNavigate(`aksh://research?q=${encodeURIComponent(query)}`)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-700 font-semibold text-xs transition-colors border border-purple-200 cursor-pointer"
-              title="Transform this Google search into a full Autonomous AI Research job"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl aksh-prism-btn font-semibold text-xs transition-all cursor-pointer shadow-xs"
+              title="Transform this Aksh search into a full Autonomous AI Research job"
             >
-              <Sparkles className="w-3.5 h-3.5 text-purple-600" />
+              <Sparkles className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Deep AI Research</span>
             </button>
 
@@ -449,19 +447,19 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
               href={googleDirectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-xs transition-colors border border-blue-200"
-              title="Open query directly on google.com in an external browser tab"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--aksh-surface)] hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-text)] font-semibold text-xs transition-colors border border-[var(--aksh-border)]"
+              title="Open query in an external browser tab"
             >
-              <span>Open on Google.com</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              <span>Open Web</span>
+              <ExternalLink className="w-3.5 h-3.5 text-violet-500" />
             </a>
 
             <button
               onClick={handleCopyLink}
-              className="p-1.5 rounded-full border border-slate-200 hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer"
-              title="Copy Google Search URL"
+              className="p-1.5 rounded-xl border border-[var(--aksh-border)] hover:bg-[var(--aksh-surface-hover)] text-[var(--aksh-muted)] transition-colors cursor-pointer"
+              title="Copy Aksh Search URL"
             >
-              {copiedLink ? <Check className="w-4 h-4 text-emerald-600" /> : <Share2 className="w-4 h-4" />}
+              {copiedLink ? <Check className="w-4 h-4 text-emerald-500" /> : <Share2 className="w-4 h-4" />}
             </button>
           </div>
         </div>
@@ -592,28 +590,22 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
         )}
       </div>
 
-      {/* 2. Main Google Search Content Area */}
+      {/* 2. Main Aksh Search Content Area */}
       <div className="max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-6">
-        {/* Notice Callout: Not Available in this Web -> Directed to Google */}
-        <div className="bg-gradient-to-r from-blue-50/90 via-sky-50/70 to-indigo-50/80 border border-blue-200/90 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        {/* Routing Banner */}
+        <div className="aksh-prism-soft border border-violet-200/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-base shadow-xs shrink-0">
-              G
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 via-violet-500 to-fuchsia-500 text-white flex items-center justify-center font-bold text-base shadow-xs shrink-0">
+              A
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-blue-900 uppercase tracking-wider">
-                  Directed to Google Search
-                </span>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">
-                  Auto-routed
-                </span>
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium">
-                  Verified Engine
-                </span>
+              <div className="flex items-center gap-2 text-xs">
+                <span className="font-bold text-slate-900">Aksh Search</span>
+                <span className="text-slate-400">·</span>
+                <span className="text-violet-700 font-medium">Auto-routed live web query</span>
               </div>
               <p className="text-xs text-slate-600 mt-0.5">
-                <span className="font-semibold text-slate-800">&quot;{query}&quot;</span> is not available as a local page in this web app, so we automatically directed your query to Google.
+                Showing grounded Aksh Search results for <span className="font-semibold text-slate-800">&quot;{query}&quot;</span>.
               </p>
             </div>
           </div>
@@ -623,9 +615,9 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
               href={googleDirectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors shrink-0"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl aksh-prism-btn text-white text-xs font-semibold shadow-xs transition-all shrink-0"
             >
-              <span>Open in Real Google Tab</span>
+              <span>Open Live Web Tab</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
@@ -634,9 +626,9 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
         {/* Results Metadata Bar */}
         <div className="text-xs text-slate-500 font-normal flex items-center justify-between">
           <span>
-            About 1,840,000,000 results (0.34 seconds) for <span className="font-semibold text-slate-700">&quot;{query}&quot;</span>
+            Web synthesis for <span className="font-semibold text-slate-700">&quot;{query}&quot;</span>
           </span>
-          <span className="text-slate-400 font-mono text-[11px] hidden sm:inline">Engine: Google Search &amp; Grounding</span>
+          <span className="text-slate-400 font-mono text-[11px] hidden sm:inline">Engine: Aksh Search &amp; Grounding</span>
         </div>
 
         {/* TAB 1: ALL RESULTS */}
@@ -678,7 +670,7 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
                 ) : (
                   <div className="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
                     <p>
-                      <strong>{query}</strong> is a widely referenced subject across the global web index. Google synthesizes verified intelligence across research papers, live news sources, and official community documentation.
+                      <strong>{query}</strong> is a widely referenced subject across the global web index. Aksh synthesizes verified intelligence across research papers, live news sources, and official community documentation.
                     </p>
                     <ul className="list-disc pl-5 space-y-1 text-slate-600 text-xs">
                       <li>Key updates reflect modern 2026 benchmarks and verified industry standards.</li>
@@ -693,8 +685,8 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
                     <button
                       onClick={() =>
                         onSaveAsNote(
-                          `Google Search: ${query}`,
-                          `# Google Search Results: ${query}\n\n${tab.extractedText || `Searched on Google for "${query}".`}\n\n**Source URL:** ${googleDirectUrl}`
+                          `Aksh Search: ${query}`,
+                          `# Aksh Search Results: ${query}\n\n${tab.extractedText || `Searched on Aksh for "${query}".`}\n\n**Source URL:** ${googleDirectUrl}`
                         )
                       }
                       className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition-colors"
@@ -879,15 +871,15 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
             {/* Right Column: Knowledge Panel / Factsheet */}
             <div className="lg:col-span-4 space-y-5">
               <div className="bg-slate-50/80 border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <h3 className="font-bold text-base text-slate-900">{query}</h3>
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">
-                    Google Knowledge
+                  <span className="text-[11px] text-violet-700 font-semibold shrink-0">
+                    Aksh Knowledge
                   </span>
                 </div>
 
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Subject entity compiled from the Google Knowledge Graph and live web index.
+                  Subject entity compiled from the Aksh Knowledge Graph and live web index.
                 </p>
 
                 <div className="space-y-2 text-xs border-t border-slate-200 pt-3">
@@ -897,7 +889,7 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-100">
                     <span className="text-slate-500">Routing Status</span>
-                    <span className="font-semibold text-emerald-600">Auto-directed to Google</span>
+                    <span className="font-semibold text-emerald-600">Aksh Live Router</span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-slate-100">
                     <span className="text-slate-500">Availability in Web</span>
@@ -905,7 +897,7 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
                   </div>
                   <div className="flex justify-between py-1">
                     <span className="text-slate-500">Search Protocol</span>
-                    <span className="font-medium text-slate-800">Google Grounded</span>
+                    <span className="font-medium text-slate-800">Aksh Grounded</span>
                   </div>
                 </div>
 
@@ -916,8 +908,8 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
                     rel="noopener noreferrer"
                     className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-semibold text-xs transition-colors shadow-2xs"
                   >
-                    <span>View on Google.com</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-blue-600" />
+                    <span>Open External Result</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-violet-600" />
                   </a>
 
                   <button
@@ -1011,14 +1003,14 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
               <p className="text-xs text-slate-600">
-                Want to search with your own image or screenshot? Use Google Lens visual search.
+                Want to search with your own image or screenshot? Use Aksh Lens visual search.
               </p>
               <button
                 onClick={() => setIsLensModalOpen(true)}
-                className="mt-2 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs cursor-pointer"
+                className="mt-2 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl aksh-prism-btn text-white text-xs font-semibold shadow-xs cursor-pointer"
               >
                 <Camera className="w-3.5 h-3.5" />
-                <span>Open Google Lens Visual Search</span>
+                <span>Open Aksh Lens Visual Search</span>
               </button>
             </div>
           </div>
@@ -1159,7 +1151,7 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
                     <Star className="w-4 h-4 fill-amber-500" />
                   </div>
                   <span className="font-bold text-slate-800">4.9</span>
-                  <span className="text-slate-500">(1,842 Google Reviews)</span>
+                  <span className="text-slate-500">· Aksh Local Reviews</span>
                 </div>
 
                 <div className="space-y-2.5 text-xs text-slate-700 border-t border-slate-100 pt-3">
@@ -1261,12 +1253,12 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
         </div>
       </div>
 
-      {/* 4. MODAL: Google Voice Search */}
+      {/* 4. MODAL: Aksh Voice Search */}
       {isVoiceModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100 space-y-6 text-center animate-in fade-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Google Voice Search</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Aksh Voice Search</span>
               <button
                 onClick={() => {
                   handleStopVoiceSearch();
@@ -1281,12 +1273,12 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
             <div className="space-y-4 py-4">
               <div className="relative inline-flex items-center justify-center">
                 {isListening && (
-                  <div className="absolute w-24 h-24 rounded-full bg-blue-500/20 animate-ping" />
+                  <div className="absolute w-24 h-24 rounded-full border-4 border-violet-500/40" />
                 )}
                 <div
                   onClick={() => (isListening ? handleStopVoiceSearch() : handleStartVoiceSearch())}
                   className={`relative z-10 w-20 h-20 rounded-full flex items-center justify-center cursor-pointer shadow-lg transition-transform ${
-                    isListening ? 'bg-red-500 text-white scale-105' : 'bg-blue-600 text-white'
+                    isListening ? 'bg-rose-500 text-white scale-105' : 'aksh-prism-btn text-white'
                   }`}
                 >
                   <Mic className="w-8 h-8" />
@@ -1336,19 +1328,19 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
         </div>
       )}
 
-      {/* 5. MODAL: Google Lens Visual Search */}
+      {/* 5. MODAL: Aksh Lens Visual Search */}
       {isLensModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-xl w-full shadow-2xl border border-slate-100 space-y-6 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 via-red-500 to-amber-500 p-0.5 flex items-center justify-center text-white">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 via-violet-500 to-pink-500 p-0.5 flex items-center justify-center text-white">
                   <div className="w-full h-full bg-white rounded-full flex items-center justify-center">
                     <Camera className="w-4 h-4 text-slate-800" />
                   </div>
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 leading-none">Google Lens Visual Studio</h3>
+                  <h3 className="text-base font-bold text-slate-900 leading-none">Aksh Lens Visual Studio</h3>
                   <span className="text-[11px] text-slate-500">Search any image, screenshot, or entity</span>
                 </div>
               </div>
@@ -1366,10 +1358,10 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
             </div>
 
             {/* Dropzone / Upload area */}
-            <div className="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl p-6 text-center bg-slate-50 hover:bg-blue-50/40 transition-colors">
-              <Upload className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+            <div className="border-2 border-dashed border-slate-300 hover:border-violet-500 rounded-2xl p-6 text-center bg-slate-50 hover:bg-violet-50/40 transition-colors">
+              <Upload className="w-8 h-8 text-violet-600 mx-auto mb-2" />
               <p className="text-xs font-semibold text-slate-800">
-                Drag an image here or choose a sample to analyze with Google Lens
+                Drag an image here or choose a sample to analyze with Aksh Lens
               </p>
               <p className="text-[11px] text-slate-500 mt-1">Supports PNG, JPG, WebP, or SVG</p>
             </div>
@@ -1395,7 +1387,7 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
                   <button
                     key={i}
                     onClick={() => handleAnalyzeLensSample(sample.img, sample.name)}
-                    className="p-1.5 rounded-xl border border-slate-200 hover:border-blue-500 bg-white transition-all text-left flex flex-col gap-1 cursor-pointer group"
+                    className="p-1.5 rounded-xl border border-slate-200 hover:border-violet-500 bg-white transition-all text-left flex flex-col gap-1 cursor-pointer group"
                   >
                     <div className="aspect-video w-full rounded-lg overflow-hidden bg-slate-100">
                       <img src={sample.img} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
@@ -1408,9 +1400,9 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
 
             {/* Analysis Loading or Results */}
             {lensAnalyzing && (
-              <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center gap-3">
-                <div className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-                <span className="text-xs font-semibold text-blue-900">Google Lens analyzing image features &amp; entities...</span>
+              <div className="p-4 rounded-2xl bg-violet-50 border border-violet-200 flex items-center justify-center gap-3">
+                <div className="w-5 h-5 border-2 border-violet-600 border-t-transparent rounded-full animate-spin" />
+                <span className="text-xs font-semibold text-violet-900">Aksh Lens analyzing image features &amp; entities...</span>
               </div>
             )}
 
@@ -1560,7 +1552,7 @@ export const GoogleSearchPageView: React.FC<GoogleSearchPageViewProps> = ({
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs"
               >
-                <span>Watch on Google / Video Host</span>
+                <span>Watch on Web / Video Host</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>

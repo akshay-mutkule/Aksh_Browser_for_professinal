@@ -311,7 +311,7 @@ export const CURATED_SITE_KEYWORDS: CuratedSiteKeywordMap[] = [
   },
   {
     url: 'https://www.google.com',
-    title: 'Google Search Hub',
+    title: 'Aksh Search Hub',
     keywords: ['google', 'google search', 'google.com', 'search engine'],
   },
 ];
@@ -525,9 +525,9 @@ export function resolveSearchOrUrl(
     return {
       isAvailableInWeb: false,
       targetUrl: `https://www.google.com/search?q=${encodeURIComponent(q)}`,
-      title: `Google Search: "${q}"`,
+      title: `Aksh Search: "${q}"`,
       sourceType: 'google-redirect',
-      badge: 'Direct to Google',
+      badge: 'Aksh Search',
       query: q,
     };
   }
@@ -659,9 +659,9 @@ export function resolveSearchOrUrl(
       return {
         isAvailableInWeb: false,
         targetUrl: fullUrl,
-        title: `Google Search: "${q}"`,
+        title: `Aksh Search: "${q}"`,
         sourceType: 'google-redirect',
-        badge: 'Direct to Google',
+        badge: 'Aksh Search',
         query: q,
       };
     }
@@ -680,10 +680,10 @@ export function resolveSearchOrUrl(
   return {
     isAvailableInWeb: false,
     targetUrl: googleSearchUrl,
-    title: `Google Search: "${trimmed}"`,
+    title: `Aksh Search: "${trimmed}"`,
     sourceType: 'google-redirect',
-    badge: 'Direct to Google',
-    description: `"${trimmed}" is not available in this web. Directing to Google Search.`,
+    badge: 'Aksh Search',
+    description: `"${trimmed}" is not available in this web. Directing to Aksh Search.`,
     query: trimmed,
   };
 }

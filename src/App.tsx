@@ -501,7 +501,7 @@ export function App() {
         resolvedType = 'web';
         const match = normalizedUrl.match(/[?&]q=([^&]+)/i);
         const q = match ? decodeURIComponent(match[1].replace(/\+/g, ' ')) : 'Web Search';
-        title = `Google Search: ${q}`;
+        title = `Aksh Search: ${q}`;
       } else if (normalizedUrl === 'aksh://newtab') {
         resolvedType = 'newtab';
         title = 'New Tab';

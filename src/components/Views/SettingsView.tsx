@@ -972,7 +972,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
                   {[
-                    { id: 'google', label: 'Google Search', icon: Globe },
+                    { id: 'google', label: 'Aksh Search', icon: Globe },
                     { id: 'duckduckgo', label: 'DuckDuckGo (Privacy)', icon: Shield },
                     { id: 'bing', label: 'Microsoft Bing', icon: Compass },
                     { id: 'ai', label: 'Gemini AI Deep Search', icon: Sparkles },

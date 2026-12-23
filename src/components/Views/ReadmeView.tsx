@@ -49,7 +49,7 @@ Unlike traditional AI extensions that sit disconnected from the active page, Aks
 \`\`\`
 ┌────────────────────────────────────────────────────────────────────────────┐
 │                   STAGE 1: LIVE PROXY & MULTI-TAB NAVIGATION               │
-│  • Omnibox navigation / Google search / Speed dial presets                 │
+│  • Omnibox navigation / Aksh search / Speed dial presets                   │
 │  • Express Backend fetches remote HTML via sub-100ms proxy pipeline        │
 │  • HTML sanitization & DOM readability text extraction                     │
 └─────────────────────────────────────┬──────────────────────────────────────┘

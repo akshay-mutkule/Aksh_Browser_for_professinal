@@ -504,7 +504,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
         });
       } else {
         newSuggestions.push({
-          title: `🌐 Search Google for: "${val}" (Not available in this web)`,
+          title: `Search Aksh for: "${val}"`,
           url: `https://www.google.com/search?q=${encodeURIComponent(val)}`,
           type: 'search',
         });
@@ -738,7 +738,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                 inputRef.current?.select();
               }}
               onBlur={() => setTimeout(() => setIsFocused(false), 200)}
-              placeholder="Search Google, ask Gemini (!ai), or type URL..."
+              placeholder="Search Aksh, ask Gemini (!ai), or type URL..."
               className="flex-1 bg-transparent focus:outline-none text-[var(--aksh-text)] placeholder-[var(--aksh-muted)] font-mono text-xs"
             />
 
@@ -751,9 +751,9 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                   <span>In Web</span>
                 </span>
               ) : (
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium text-blue-500 bg-blue-500/10 border border-blue-500/25 hidden sm:inline-flex items-center gap-1 shrink-0">
-                  <span className="font-bold">G</span>
-                  <span>Google</span>
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium text-violet-500 bg-violet-500/10 border border-violet-500/25 hidden sm:inline-flex items-center gap-1 shrink-0">
+                  <span className="font-bold">A</span>
+                  <span>Aksh</span>
                 </span>
               );
             })()}
@@ -893,16 +893,16 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                     className="px-3.5 py-2.5 bg-blue-500/10 border-b border-[var(--aksh-border)] flex items-center justify-between text-xs cursor-pointer hover:bg-blue-500/15 transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-6 h-6 rounded-md bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                        G
+                      <div className="w-6 h-6 rounded-md aksh-prism-btn text-white flex items-center justify-center font-bold text-xs shrink-0">
+                        A
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-[var(--aksh-text)]">Direct to Google Search</span>
-                          <span className="text-[10px] text-blue-500 font-medium">· Live Web</span>
+                          <span className="font-bold text-[var(--aksh-text)]">Direct to Aksh Search</span>
+                          <span className="text-[10px] text-violet-500 font-medium">· Live Web</span>
                         </div>
                         <p className="text-[11px] text-[var(--aksh-muted)]">
-                          &quot;{urlInput.trim()}&quot; is not in local web pages — will search the live web on Google
+                          &quot;{urlInput.trim()}&quot; is not in local web pages — will search the live web with Aksh
                         </p>
                       </div>
                     </div>
@@ -1402,7 +1402,7 @@ export const AddressBar: React.FC<AddressBarProps> = ({
                       onChange={(e) => onUpdateSettings && onUpdateSettings({ searchEngine: e.target.value as any })}
                       className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-500 cursor-pointer"
                     >
-                      <option value="google">Google Search (Default)</option>
+                      <option value="google">Aksh Search (Default)</option>
                       <option value="duckduckgo">DuckDuckGo (Strict Privacy)</option>
                       <option value="bing">Microsoft Bing</option>
                       <option value="ai">Gemini AI Search</option>

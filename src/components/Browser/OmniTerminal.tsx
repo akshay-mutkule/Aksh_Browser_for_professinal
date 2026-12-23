@@ -170,7 +170,7 @@ export const OmniTerminal: React.FC<OmniTerminalProps> = ({
             `Available Aksh Omni CLI Commands:
   • ask <prompt>             - Direct reasoning query to Gemini 3.7
   • crawl <url>              - Headless DOM scraper & structure extractor
-  • search <query>           - Live Google Search grounded inquiry
+  • search <query>           - Live Aksh Search grounded inquiry
   • agent <goal>             - Autonomous multi-agent swarm task runner
   • bench <url>              - Latency, DNS, and page payload benchmark
   • tabs                     - Render tabular ASCII list of active browser tabs

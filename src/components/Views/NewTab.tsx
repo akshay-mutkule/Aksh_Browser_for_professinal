@@ -162,6 +162,75 @@ export const NewTab: React.FC<NewTabProps> = ({
   const [newShortcutTitle, setNewShortcutTitle] = useState('');
   const [newShortcutUrl, setNewShortcutUrl] = useState('');
 
+  // Persistent Recent Searches
+  const [recentSearches, setRecentSearches] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('aksh_recent_searches');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Aksh Lens Visual Studio Modal State
+  const [showLensModal, setShowLensModal] = useState(false);
+  const [lensQuery, setLensQuery] = useState('');
+  const [lensImageUrl, setLensImageUrl] = useState('');
+  const [lensPreviewName, setLensPreviewName] = useState('');
+  const [lensAnalysis, setLensAnalysis] = useState<string | null>(null);
+  const [isAnalyzingLens, setIsAnalyzingLens] = useState(false);
+
+  const recordSearch = (queryText: string) => {
+    const clean = queryText.trim();
+    if (!clean) return;
+    setRecentSearches((prev) => {
+      const next = [clean, ...prev.filter((item) => item.toLowerCase() !== clean.toLowerCase())].slice(0, 6);
+      try {
+        localStorage.setItem('aksh_recent_searches', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const removeRecentSearch = (queryText: string) => {
+    setRecentSearches((prev) => {
+      const next = prev.filter((item) => item !== queryText);
+      try {
+        localStorage.setItem('aksh_recent_searches', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const handleAnalyzeLens = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const subject = lensQuery.trim() || lensPreviewName.trim() || lensImageUrl.trim();
+    if (!subject) return;
+    setIsAnalyzingLens(true);
+    setLensAnalysis(null);
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: `Act as Aksh Lens visual research assistant. Briefly identify key entities, likely context, and 3 smart follow-up search queries for this visual target: "${subject}".${lensImageUrl ? ` Reference image URL: ${lensImageUrl}` : ''}`,
+          conversationHistory: [],
+          mode: 'general',
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setLensAnalysis(data.reply || 'No visual analysis returned.');
+      } else {
+        setLensAnalysis('Visual analysis is temporarily unavailable. Try opening a web search instead.');
+      }
+    } catch {
+      setLensAnalysis('Could not connect to Aksh AI analysis service.');
+    } finally {
+      setIsAnalyzingLens(false);
+    }
+  };
+
   // Keep home page serene and uncluttered by default
   const [showExtendedDrawer, setShowExtendedDrawer] = useState(false);
   const [drawerCategory, setDrawerCategory] = useState<'all' | 'apps' | 'radar' | 'scratchpad' | 'trending'>('all');
@@ -296,6 +365,7 @@ export const NewTab: React.FC<NewTabProps> = ({
     e.preventDefault();
     const q = searchInput.trim();
     if (!q) return;
+    recordSearch(q);
 
     if (smartOmniResult) {
       if (smartOmniResult.targetUrl === 'action:voice') {
@@ -696,13 +766,11 @@ export const NewTab: React.FC<NewTabProps> = ({
           className="flex flex-col items-center space-y-1.5 text-center select-none"
         >
           {searchMode === 'google' ? (
-            <div className="font-display text-5xl sm:text-6xl font-bold tracking-tight flex items-center justify-center drop-shadow-sm">
-              <span className="text-[#4285F4]">G</span>
-              <span className="text-[#EA4335]">o</span>
-              <span className="text-[#FBBC05]">o</span>
-              <span className="text-[#4285F4]">g</span>
-              <span className="text-[#34A853]">l</span>
-              <span className="text-[#EA4335]">e</span>
+            <div className="font-display text-6xl sm:text-7xl font-bold tracking-tight flex items-center justify-center drop-shadow-sm">
+              <span className="text-[#3b82f6]">A</span>
+              <span className="text-[#8b5cf6]">k</span>
+              <span className="text-[#ec4899]">s</span>
+              <span className="text-[#f59e0b]">h</span>
             </div>
           ) : (
             <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight aksh-prism-text">
@@ -786,7 +854,7 @@ export const NewTab: React.FC<NewTabProps> = ({
                   ? 'Search academic papers, DOIs, and authors...'
                   : searchMode === 'news'
                   ? 'Search global headlines and briefings...'
-                  : 'Search Google, calculate math, run !bangs, or enter a URL...'
+                  : 'Search Aksh, calculate math, run !bangs, or enter a URL...'
               }
               className="w-full bg-transparent text-sm focus:outline-none py-1 placeholder:opacity-60"
               style={{ color: 'var(--aksh-text)' }}
@@ -820,10 +888,10 @@ export const NewTab: React.FC<NewTabProps> = ({
 
               <button
                 type="button"
-                onClick={() => onNavigate('https://www.google.com/search?q=visual+search+google+lens')}
+                onClick={() => setShowLensModal(true)}
                 className="p-2 rounded-xl hover:bg-slate-500/10 transition-colors cursor-pointer"
-                style={{ color: 'var(--aksh-muted)' }}
-                title="Google Lens Visual Search"
+                style={{ color: 'var(--aksh-accent-2)' }}
+                title="Aksh Lens Visual Search"
               >
                 <Camera className="w-4 h-4" />
               </button>
@@ -841,6 +909,53 @@ export const NewTab: React.FC<NewTabProps> = ({
           {voiceError && (
             <div className="mt-2 px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-600 text-xs text-center">
               {voiceError}
+            </div>
+          )}
+
+          {/* Persistent Recent Searches Strip */}
+          {searchInput.trim().length === 0 && recentSearches.length > 0 && (
+            <div className="flex items-center justify-center flex-wrap gap-x-3 gap-y-1.5 pt-2.5 text-[11px]" style={{ color: 'var(--aksh-muted)' }}>
+              <span className="inline-flex items-center gap-1 font-medium opacity-75">
+                <Clock className="w-3 h-3" />
+                Recent:
+              </span>
+              {recentSearches.map((item) => (
+                <span key={item} className="inline-flex items-center gap-1 group">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchInput(item);
+                      recordSearch(item);
+                      onNavigate(resolveSearchOrUrl(item, { bookmarks, history }).targetUrl);
+                    }}
+                    className="hover:underline hover:text-[var(--aksh-accent)] transition-colors cursor-pointer max-w-[160px] truncate font-medium"
+                    style={{ color: 'var(--aksh-text)' }}
+                    title={`Search again: ${item}`}
+                  >
+                    {item}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => removeRecentSearch(item)}
+                    className="opacity-0 group-hover:opacity-70 hover:!opacity-100 cursor-pointer"
+                    title="Remove from recent searches"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setRecentSearches([]);
+                  try {
+                    localStorage.removeItem('aksh_recent_searches');
+                  } catch {}
+                }}
+                className="opacity-60 hover:opacity-100 hover:text-rose-500 transition-colors cursor-pointer ml-1"
+              >
+                Clear
+              </button>
             </div>
           )}
 
@@ -1552,6 +1667,130 @@ export const NewTab: React.FC<NewTabProps> = ({
                     className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-xs cursor-pointer"
                   >
                     Add Shortcut
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* Aksh Lens Visual Studio Modal */}
+      <AnimatePresence>
+        {showLensModal && (
+          <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="rounded-3xl p-6 shadow-2xl border w-full max-w-lg space-y-4 overflow-hidden relative"
+              style={{
+                backgroundColor: 'var(--aksh-surface)',
+                borderColor: 'var(--aksh-border)',
+                color: 'var(--aksh-text)',
+              }}
+            >
+              <div className="h-1 w-full absolute top-0 left-0 right-0 aksh-prism-bar" aria-hidden="true" />
+              <div className="flex items-center justify-between pt-1">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl aksh-prism-btn flex items-center justify-center shrink-0">
+                    <Camera className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="font-display font-bold text-sm">Aksh Lens Visual Studio</h3>
+                    <p className="text-[11px]" style={{ color: 'var(--aksh-muted)' }}>
+                      Upload a screenshot, paste an image link, or describe what you see
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowLensModal(false)}
+                  className="p-1.5 rounded-lg opacity-65 hover:opacity-100 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <label
+                className="block border-2 border-dashed rounded-2xl p-4 text-center cursor-pointer transition-colors hover:border-violet-400"
+                style={{ borderColor: 'var(--aksh-border)', backgroundColor: 'var(--aksh-canvas)' }}
+              >
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setLensPreviewName(file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' '));
+                      if (!lensQuery) setLensQuery(file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' '));
+                    }
+                  }}
+                />
+                <Camera className="w-5 h-5 mx-auto mb-1 text-violet-500" />
+                <p className="text-xs font-semibold">
+                  {lensPreviewName ? `Selected: ${lensPreviewName}` : 'Choose an image file to inspect'}
+                </p>
+                <p className="text-[11px] opacity-65 mt-0.5">PNG, JPG, WebP, or screenshot</p>
+              </label>
+
+              <form onSubmit={handleAnalyzeLens} className="space-y-3 text-xs">
+                <div className="space-y-1">
+                  <label className="font-semibold">What should Aksh Lens look up?</label>
+                  <input
+                    type="text"
+                    value={lensQuery}
+                    onChange={(e) => setLensQuery(e.target.value)}
+                    placeholder="e.g. RISC-V chip die layout, brutalist concrete museum..."
+                    className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-violet-500 bg-transparent"
+                    style={{ borderColor: 'var(--aksh-border)', color: 'var(--aksh-text)' }}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="font-semibold">Image URL (optional)</label>
+                  <input
+                    type="url"
+                    value={lensImageUrl}
+                    onChange={(e) => setLensImageUrl(e.target.value)}
+                    placeholder="https://..."
+                    className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-violet-500 bg-transparent font-mono text-[11px]"
+                    style={{ borderColor: 'var(--aksh-border)', color: 'var(--aksh-text)' }}
+                  />
+                </div>
+
+                {lensAnalysis && (
+                  <div
+                    className="p-3 rounded-xl border text-xs leading-relaxed max-h-40 overflow-y-auto whitespace-pre-wrap"
+                    style={{ backgroundColor: 'var(--aksh-canvas)', borderColor: 'var(--aksh-border)' }}
+                  >
+                    {lensAnalysis}
+                  </div>
+                )}
+
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const q = lensQuery.trim() || lensPreviewName.trim();
+                      if (!q) return;
+                      recordSearch(q);
+                      setShowLensModal(false);
+                      onNavigate(`https://www.google.com/search?q=${encodeURIComponent(q)}`);
+                    }}
+                    disabled={!lensQuery.trim() && !lensPreviewName.trim()}
+                    className="px-3 py-1.5 rounded-xl border font-semibold cursor-pointer disabled:opacity-40 transition-colors hover:bg-[var(--aksh-surface-hover)]"
+                    style={{ borderColor: 'var(--aksh-border)' }}
+                  >
+                    Search Web
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isAnalyzingLens || (!lensQuery.trim() && !lensPreviewName.trim() && !lensImageUrl.trim())}
+                    className="px-4 py-1.5 rounded-xl aksh-prism-btn font-semibold cursor-pointer disabled:opacity-40 shadow-sm"
+                  >
+                    {isAnalyzingLens ? 'Analyzing...' : 'Analyze with Aksh AI'}
                   </button>
                 </div>
               </form>
